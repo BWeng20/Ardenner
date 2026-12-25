@@ -64,6 +64,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -1647,16 +1648,7 @@ public class UI extends JPanel implements WizardHost {
             menuBar.add(options);
             menuBar.add(createFontsMenu());
             menuBar.add(invoiceActions.createValidationMenu());
-            JMenu help = new JMenu(I18n.t("common.help"));
-            JMenuItem manual = new JMenuItem(I18n.t("menu.manual"));
-            manual.setToolTipText(I18n.t("menu.manual.tip"));
-            manual.addActionListener(e -> openManual());
-            help.add(manual);
-            help.addSeparator();
-            JMenuItem about = new JMenuItem(I18n.t("menu.about", AboutInfo.NAME));
-            about.addActionListener(e -> AboutDialog.show(this));
-            help.add(about);
-            menuBar.add(help);
+            menuBar.add(createHelpMenu(this, toaster, null));
         }
 
         LookAndFeel currentLaf = UIManager.getLookAndFeel();
@@ -3864,9 +3856,29 @@ public class UI extends JPanel implements WizardHost {
     }
 
     /**
+     * The help menu of the Toolbox and the Invoice Manager: the manual and the About dialog.
+     *
+     * @param parent  A component of the window of the menu.
+     * @param toaster Shows if the manual can't be opened.
+     * @param chapter The anchor of the chapter the manual opens at, null for its start.
+     */
+    public static JMenu createHelpMenu(Component parent, Toaster toaster, String chapter) {
+        JMenu help = new JMenu(I18n.t("common.help"));
+        JMenuItem manual = new JMenuItem(I18n.t("menu.manual"));
+        manual.setToolTipText(I18n.t("menu.manual.tip"));
+        manual.addActionListener(e -> openManual(toaster, chapter));
+        help.add(manual);
+        help.addSeparator();
+        JMenuItem about = new JMenuItem(I18n.t("menu.about", AboutInfo.NAME));
+        about.addActionListener(e -> AboutDialog.show(parent));
+        help.add(about);
+        return help;
+    }
+
+    /**
      * Opens the manual (an HTML page beside the jar) in the browser.
      */
-    private void openManual() {
+    private static void openManual(Toaster toaster, String chapter) {
         java.nio.file.Path page = Manual.find();
         if (page == null) {
             toaster.toast(ToastType.ERROR, 10000, I18n.t("toast.manualMissing"));
@@ -3875,7 +3887,7 @@ public class UI extends JPanel implements WizardHost {
         try {
             Desktop desktop = Desktop.isDesktopSupported() ? Desktop.getDesktop() : null;
             if (desktop != null && desktop.isSupported(Desktop.Action.BROWSE)) {
-                desktop.browse(page.toUri());
+                desktop.browse(chapter == null ? page.toUri() : URI.create(page.toUri() + "#" + chapter));
             } else {
                 toaster.toast(ToastType.INFO, 10000, I18n.t("toast.manualNoViewer"), page);
             }

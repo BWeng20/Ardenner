@@ -500,6 +500,8 @@ tasks.register('runInvoiceManager', JavaExec) {
     description = 'Runs Ardenner Invoice Manager.'
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'com.bw.ardenner.invoicemanager.InvoiceManagerLauncher'
+    dependsOn 'bundleManual'
+    systemProperty 'ardenner.manual', layout.buildDirectory.file('manual/manual.html').get().asFile.absolutePath
 }
 
 tasks.register('cleanJreDir', Delete) {

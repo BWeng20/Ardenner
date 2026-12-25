@@ -452,6 +452,7 @@ public final class InvoiceManagerWindow extends JFrame implements WizardHost, Un
         JMenuBar bar = new JMenuBar();
         bar.add(businessMenu);
         bar.add(options);
+        bar.add(UI.createHelpMenu(getRootPane(), toaster, "invoice-manager"));
         return bar;
     }
 

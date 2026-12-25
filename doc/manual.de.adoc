@@ -5,9 +5,14 @@
 :toclevels: 2
 :toc-title: Inhalt
 
-Ardenner bearbeitet PDFs und erstellt, prüft und bearbeitet E-Rechnungen. Es hat zwei Arten von Fenstern, die in einem Programm laufen: die *Toolbox* mit den Werkzeugen für PDFs und den *Rechnungsmanager* für die Rechnungen, Briefe und Kontakte eines Unternehmens (siehe <<invoice-manager>>). Dieses Handbuch beschreibt alle Funktionen.
+Ardenner bearbeitet PDFs und erstellt, prüft und verwaltet E-Rechnungen. Es hat zwei Teile:
 
-Für die erste Rechnung gibt es eine <<first-invoice,Anleitung Schritt für Schritt>>.
+* Die *Toolbox* bearbeitet einzelne PDFs: <<working-with-pdfs,Mit PDFs arbeiten>>, <<e-invoices,E-Rechnungen>>.
+* Der *Rechnungsmanager* verwaltet die Rechnungen, Briefe und Kontakte eines Unternehmens: <<first-invoice,Erste Rechnung Schritt für Schritt>>, <<invoice-manager,Rechnungsmanager>>.
+
+Für beide: <<templates-and-letters,Vorlagen, Briefe und Seriendruck>> und <<settings,Einstellungen>>. Für Skripte: <<cli,Kommandozeile>>.
+
+Das Handbuch öffnen Sie in beiden Teilen mit _Hilfe > Handbuch_.
 
 ifdef::manual[(English version: link:manual.html[Manual])]
 ifndef::manual[(English version: link:manual.adoc[manual.adoc])]
@@ -21,6 +26,7 @@ toc::[]
 endif::[]
 
 
+[[working-with-pdfs]]
 == Mit PDFs arbeiten
 
 Die Reiter links in einem Toolbox-Fenster öffnen ihren Bereich daneben, immer einen. Ein Klick auf den offenen Reiter blendet den Bereich aus, dann haben die Seiten den Platz. Die Schaltflächen darunter (*Öffnen…*, *Hinzufügen…*, *Im Rechnungsmanager ablegen*, *Speichern unter…*) erscheinen dann als Symbole, ihre Namen stehen in den Tooltips. Ohne Dokument ist der Bereich zunächst ausgeblendet. Mit dem ersten Dokument öffnet sich der Reiter, der zuletzt bei einem Dokument offen war. War der Bereich ausgeblendet, bleibt er es.
@@ -368,6 +374,7 @@ Die Rechnungen und erhaltenen Rechnungen eines Unternehmens werden mit seinen Ei
 
 *Beim Speichern signieren* signiert die Datei mit einem Zertifikat, wenn sie geschrieben wird. Nötig ist eine `.p12`-Datei mit einem X.509-Zertifikat.
 
+[[e-invoices]]
 == E-Rechnungen
 
 Ardenner liest, erstellt und bearbeitet hybride E-Rechnungen. Das sind PDFs, die die Rechnungsdaten als angehängte XML-Datei enthalten. Rechnungen, die nur aus einer XML-Datei bestehen, wie die XRechnung, zeigt der <<xml-invoices,Rechnungsmanager>>. Erstellen kann Ardenner sie nicht, dafür nehmen Sie bitte ein XML-Werkzeug.
@@ -945,6 +952,7 @@ Gelöschte Dateien kommen in den Papierkorb des Systems, wo es einen gibt. Sonst
 
 Ausgestellte Rechnungen lassen sich nicht löschen. Eine falsche Rechnung wird mit einer Gutschrift storniert, siehe *Mehr > Stornieren…*.
 
+[[templates-and-letters]]
 == Vorlagen, Briefe und Seriendruck
 
 Eine Vorlage ist ein Briefpapier-PDF mit einem Layout. Rechnungen, Briefe und der Seriendruck werden auf Vorlagen gedruckt.
@@ -1269,6 +1277,7 @@ Mit einer <<letter,Briefvorlage>> wird jede Zeile ein Brief nach DIN 5008:
 * Passt ein Wert nicht in seinen Bereich, wird er kleiner gedruckt. Passt er auch mit 5 pt nicht, wird die Zeile nie gedruckt, denn nichts wird abgeschnitten. Am Ende nennt eine Übersicht, wie viele Dokumente erzeugt wurden, für jede übersprungene Zeile den Grund und jedes leer gelassene Feld.
 * Die Dokumente sind PDF/A-3u, wie die anderen Dokumente der Toolbox.
 
+[[settings]]
 == Einstellungen
 
 === Sprache der Oberfläche

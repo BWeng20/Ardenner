@@ -4,9 +4,14 @@
 :toclevels: 2
 :toc-title: Contents
 
-Ardenner edits PDFs and creates, checks and edits e-invoices. It has two kinds of windows, which run in one program: the *Toolbox* with the tools for PDFs, and the *Invoice Manager* for the invoices, letters and contacts of a business (see <<invoice-manager>>). This manual describes all functions.
+Ardenner edits PDFs and creates, checks and manages e-invoices. It has two parts:
 
-To write your first invoice, follow the <<first-invoice,step-by-step guide>>.
+* The *Toolbox* edits single PDFs: <<working-with-pdfs,Working with PDFs>>, <<e-invoices,E-Invoices>>.
+* The *Invoice Manager* manages the invoices, letters and contacts of a business: <<first-invoice,Your first invoice, step by step>>, <<invoice-manager,Invoice Manager>>.
+
+For both: <<templates-and-letters,Templates, letters and mail merge>> and <<settings,Settings>>. For scripts: <<cli,Command line>>.
+
+You open the manual in both parts with _Help > Manual_.
 
 ifdef::manual[(Deutsche Version: link:manual_de.html[Handbuch])]
 ifndef::manual[(Deutsche Version: link:manual.de.adoc[manual.de.adoc])]
@@ -20,6 +25,7 @@ toc::[]
 endif::[]
 
 
+[[working-with-pdfs]]
 == Working with PDFs
 
 Each tab on the left of a Toolbox window opens its panel beside it, one at a time. A click on the open tab hides the panel and gives the pages the room. The buttons below (*Open…*, *Add…*, *File in Invoice Manager*, *Save As…*) are then shown as symbols; their names are in the tooltips. Without a document, the panel is hidden at first. The first document opens the tab that was open last with a document. If the panel was hidden then, it stays hidden.
@@ -367,6 +373,7 @@ The invoices and received invoices of a business are checked with its settings, 
 
 *Sign when saving* signs the file with a certificate when it is written. A `.p12` file with an X.509 certificate is needed.
 
+[[e-invoices]]
 == E-Invoices
 
 Ardenner reads, creates and edits hybrid e-invoices. These are PDFs that carry the invoice data as an attached XML file. Invoices that consist of an XML file only, such as XRechnung, are shown by the <<xml-invoices,Invoice Manager>>. Ardenner can't create them, please use an XML tool for that.
@@ -944,6 +951,7 @@ Deleted files go to the recycle bin of the system where there is one. Otherwise 
 
 Issued invoices can't be deleted. A wrong invoice is cancelled with a credit note, see *More > Cancel…*.
 
+[[templates-and-letters]]
 == Templates, Letters and Mail Merge
 
 A template is a letterhead PDF with a layout. Invoices, letters and mail merges are printed on templates.
@@ -1268,6 +1276,7 @@ With a <<letter,letter template>> each row becomes a letter according to DIN 500
 * If a value doesn't fit its region, it is printed smaller. If it doesn't fit with 5 pt either, the row is never printed, as nothing is cut off. At the end a summary says how many documents were made, and gives the reason for each skipped row and each field left empty.
 * The documents are PDF/A-3u, like the other documents of the Toolbox.
 
+[[settings]]
 == Settings
 
 === Language of the User Interface
