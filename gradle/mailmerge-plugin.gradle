@@ -1,0 +1,149 @@
+// A plugin of the mail merge: a project whose build declares ext.plugin (id, name, extensions, app) and only the
+// libraries it uses directly. The task pluginDescriptor writes build/plugin/plugin.json with everything the program
+// needs to install it:
+//  - the versions of the program it works with ("app", a Maven version range like [4.0,5)),
+//  - the jar of the plugin, and every library it needs at run time, direct or not, with its Maven coordinates,
+//    SHA-256, size and the license its POM declares (the user sees it before installing). The program downloads
+//    them from a Maven repository and checks them. A library without a license stops the build.
+// A library the program has itself in the same or a newer version is left out: the plugin uses the one of the
+// program. If the program has an older one, the plugin brings its own: its class loader looks at its own jars first.
+// The task fails if the plugin needs a module of the Java runtime that the runtime of the installers doesn't have
+// (jdeps against jlinkModules of the program).
+
+configurations {
+    // The libraries of the program, to know which ones a plugin doesn't need. Only the versions are read: nothing of
+    // the program is built for it.
+    pluginHost {
+        canBeConsumed = false
+        canBeResolved = true
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+        }
+    }
+}
+
+dependencies {
+    pluginHost project(':')
+}
+
+/**
+ * Compares two versions like 2.22.0 and 2.9: numbers as numbers, other parts as text.
+ */
+def compareVersions = { String a, String b ->
+    def x = a.split(/[.\-]/), y = b.split(/[.\-]/)
+    for (int i = 0; i < Math.max(x.length, y.length); ++i) {
+        def p = i < x.length ? x[i] : '0', q = i < y.length ? y[i] : '0'
+        int c = p.isNumber() && q.isNumber() ? new BigInteger(p) <=> new BigInteger(q) : p <=> q
+        if (c != 0)
+            return c
+    }
+    return 0
+}
+
+def sha256 = { File f ->
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+    f.withInputStream { s ->
+        byte[] buffer = new byte[65536]
+        for (int n; (n = s.read(buffer)) > 0;)
+            digest.update(buffer, 0, n)
+    }
+    return digest.digest().encodeHex().toString()
+}
+
+tasks.register('pluginDescriptor') {
+    description = 'Writes the descriptor of the plugin: its libraries with checksums and the versions of the program.'
+    def descriptor = layout.buildDirectory.file('plugin/plugin.json')
+    def runtime = configurations.runtimeClasspath
+    def host = configurations.pluginHost
+    def jarTask = tasks.named('jar')
+    def info = project.ext.plugin
+    def coordinates = [group: project.group.toString(), artifact: project.name, version: project.version.toString()]
+    def modules = providers.provider { rootProject.ext.jlinkModules.toString() }
+    def execs = providers
+    def licensesOf = rootProject.ext.pomLicenses
+    def self = project
+    inputs.property('plugin', info.toString())
+    inputs.property('coordinates', coordinates.toString())
+    inputs.property('modules', modules)
+    inputs.files(runtime)
+    inputs.files(jarTask)
+    outputs.file(descriptor)
+    doLast {
+        def hostVersions = [:]
+        host.incoming.resolutionResult.allComponents.each { c ->
+            if (c.id instanceof ModuleComponentIdentifier)
+                hostVersions["${c.id.group}:${c.id.module}".toString()] = c.id.version
+        }
+        def libraries = []
+        def files = []
+        runtime.resolvedConfiguration.resolvedArtifacts.sort { "${it.moduleVersion.id}" }.each { a ->
+            def id = a.moduleVersion.id
+            def key = "${id.group}:${id.name}".toString()
+            def own = hostVersions[key]
+            if (own != null && compareVersions(own, id.version) >= 0) {
+                logger.info("Plugin {}: {} {} is in the program ({})", info.id, key, id.version, own)
+                return
+            }
+            def entry = [group: id.group, artifact: id.name, version: id.version]
+            if (a.classifier)
+                entry.classifier = a.classifier
+            if (a.extension != 'jar')
+                entry.extension = a.extension
+            entry.sha256 = sha256(a.file)
+            entry.size = a.file.length()
+            def found = licensesOf(self, id.group, id.name, id.version)
+            if (found.isEmpty() || !found[0][0])
+                throw new GradleException("Plugin ${info.id}: ${key}:${id.version} declares no license in its POM. "
+                        + "Find out its license before the plugin may use it.")
+            entry.license = [name: found.collect { it[0] }.join(' or '), url: found[0][1]]
+            libraries << entry
+            files << a.file
+        }
+        File jar = jarTask.get().archiveFile.get().asFile
+
+        // The modules of the Java runtime the plugin and its libraries need.
+        def jdeps = new File(System.getProperty('java.home'), 'bin/jdeps' + (System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''))
+        def out = new StringBuilder()
+        // The plugin with all its libraries: also those of the program, else jdeps can't follow their classes.
+        def all = ([jar] + runtime.files).unique()
+        def result = execs.exec {
+            // Modular jars (POI) name the modules they need: they must be found on the module path.
+            commandLine([jdeps.absolutePath, '--multi-release', '17', '--ignore-missing-deps', '--print-module-deps',
+                         '--module-path', all*.absolutePath.join(File.pathSeparator)] + all*.absolutePath)
+            ignoreExitValue = true
+        }
+        if (result.result.get().exitValue != 0)
+            throw new GradleException("jdeps failed: " + result.standardError.asText.get() + result.standardOutput.asText.get())
+        // The last line is the list, warnings (e.g. split packages) come before it.
+        result.standardOutput.asText.get().eachLine { line ->
+            if (line.trim() ==~ /[a-z][\w.]*(,[a-z][\w.]*)*/) {
+                out.setLength(0)
+                out.append(line.trim())
+            }
+        }
+        def needed = out.toString().split(',').findAll { it }
+        def available = modules.get().split(',') as Set
+        def missing = needed.findAll { !available.contains(it) }
+        if (missing)
+            throw new GradleException("Plugin ${info.id} needs the modules ${missing} of the Java runtime, which the "
+                    + "runtime of the installers doesn't have: add them to jlinkModules in build.gradle.")
+
+        def json = [
+                format    : 'ardenner-plugin',
+                version   : 1,
+                id        : info.id,
+                name      : info.name,
+                extensions: info.extensions,
+                app       : info.app,
+                // The plugin is part of the program: public domain, as the program (LICENSE).
+                plugin    : coordinates + [file: jar.name, sha256: sha256(jar), size: jar.length(), bundled: true,
+                                           license: [name: 'The Unlicense', url: 'https://unlicense.org']],
+                libraries : libraries,
+                modules   : needed
+        ]
+        def file = descriptor.get().asFile
+        file.parentFile.mkdirs()
+        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n', 'UTF-8')
+    }
+}

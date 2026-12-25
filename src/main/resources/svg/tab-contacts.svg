@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of a tab of the Invoice Manager (ColorTabs): a person. The color is the text color of the tab. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          d="M5,20.5 C5,16 8,14 12,14 C16,14 19,16 19,20.5"/>
+    <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+</svg>

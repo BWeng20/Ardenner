@@ -1,0 +1,158 @@
+= Regular checks
+
+Ardenner contains data and rules that others change: code lists, standards, laws, certificates and libraries. Nobody tells us when they do. This file says what to check, when, where to look and what to change then.
+
+Rules for this file:
+
+* Go through the overview *every quarter* and *before each release*.
+* After a check, enter the date and the result in the overview, also if nothing has changed.
+* If the program gets new data from outside, or a version or date is written into it by hand, add it here.
+
+== Overview
+
+[cols="3,3,2,4",options="header"]
+|===
+|What |When |Last check |Result, open points
+
+|<<code-lists,Code lists of EN 16931>>
+|April and October: new lists apply from 15 May and 15 November
+|2026-12-25
+|Up to date: version 18, effective 2026-11-15.
+
+|<<mustang,Mustang>> (rules of the invoice check)
+|Every quarter, and when ZUGFeRD or XRechnung change
+|2026-12-25
+|2.26.0 is used, 2.27.0 is out. Waiting for 2.28.0, which is to support ZUGFeRD 2.6: not on Maven Central yet. Its security fix is about the visualization, which the program doesn't use.
+
+|<<specifications,ZUGFeRD / Factur-X and XRechnung>>
+|Every quarter
+|2026-12-25
+|*Open:* ZUGFeRD 2.6.0 applies from 2027-01-04, see Mustang. It allows gross invoices in the profile Extended, the program doesn't support them yet. +
+XRechnung 4.0 is expected for spring 2027, 3.0 stays valid at least until 2027-07-31, as the manuals say.
+
+|<<standard,EN 16931-1>> (names, help and rules of the fields)
+|Once a year
+|2026-12-25
+|*Open:* there is a new edition, EN 16931-1:2026 (DIN EN 16931-1:2026-10), with about 50 more fields. DIN has withdrawn the edition used here, 2020-12, but both versions of the standard are valid for now. Needed at the latest for XRechnung 4.0.
+
+|<<law,Law and taxes>>
+|Once a year, in December
+|2026-12-25
+|The German values are unchanged: 19 %, 250 €, § 288 BGB. In Germany, businesses with a turnover of more than 800,000 € in the year before have to send e-invoices from 2027, all others from 2028. The statements about Germany and France are still right. *Not checked:* Poland, Spain, Italy.
+
+|<<trusted-lists,EU Trusted Lists>> (checking signatures)
+|Every quarter
+|2026-12-25
+|Up to date: the list names the same Official Journal as the program, C/2026/1944.
+
+|<<payment-code,Payment QR code>>
+|Once a year
+|2026-12-25
+|EPC069-12 version 3.1 is used, a search engine finds no newer one. *Open:* look at the official list in a browser, see below.
+
+|<<libraries,Libraries>>
+|Every quarter, at once for security problems
+|2026-12-25
+|Updated on that day: veraPDF 1.30.4, DSS 6.5.2 and jbig2-imageio 3.0.5 because of security fixes, also FlatLaf 3.8, ZXing 3.6.0 and ez-vcard 0.12.3. The others are up to date, except Mustang. JUnit 6 is a bigger change and not needed.
+
+|<<java,Java runtime and build tools>>
+|Before each release; Java gets security updates in January, April, July and October
+|2026-12-25
+|Java is up to date (Temurin 25.0.5.1). Newer, but not needed: Gradle 9.9.4 (used: 9.8.2) and WiX 7.0.1 (used: 5.0.2).
+|===
+
+After every change: `gradlew test`, and for the check of e-invoices also `gradlew checkBrokenInvoices`.
+
+[[code-lists]]
+== Code lists of EN 16931
+
+Countries, currencies, units, VAT exemption reasons and others, in `src/main/resources/invoice-code-lists.properties`. The program shows them in the help and checks countries, currencies and units with them. If they are old, it rejects new codes.
+
+. Look for a new file "EN16931 code lists values" in the https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/Registry+of+supporting+artefacts+to+implement+EN16931[registry of the European Commission] and download it (XLSX).
+. Run `gradlew updateCodeLists --file=<file>`. It writes the properties file and shows which codes are new or gone.
+. Compare that with the column "Remark on updates" in the sheet "Index" of the Excel file.
+. Change the version where the task says so: `AboutInfo.java`, `README.adoc` and `README.de.adoc`.
+
+Don't edit the properties file. If the task stops because a sheet looks different, adapt `COLUMNS` in `buildSrc/src/main/java/UpdateCodeLists.java`. Some sheets have different codes for UBL and CII: the program needs those for CII.
+
+[[mustang]]
+== Mustang
+
+https://github.com/ZUGFeRD/mustangproject/releases[Mustang] brings the official rules for the check of e-invoices. The version is `mustangVersion` in `build.gradle`.
+
+. Read the release notes: which versions of ZUGFeRD / Factur-X and XRechnung does it support?
+. Change the version. Then set `pdfboxVersion` and `verapdfVersion` at least to the versions Mustang uses (`gradlew dependencies`).
+. Check that the two libraries left out in `build.gradle` (`fop-core`, `en16931-cii2ubl`) are still not needed.
+. From 2.27.0 on, `getDueDate()` no longer returns the date of a cash discount: check its use in `EInvoice.java`.
+. Run `gradlew checkBrokenInvoices`, also with the https://github.com/itplr-kosit/xrechnung-testsuite[samples of KoSIT] (`--folder=<folder> --limit=900`). It shows messages without translation. New rules get their texts in `messages.properties` and `messages_de.properties` (`rule.<id>`).
+. Update both manuals: "Profiles and Versions" and "Appendix: Dependencies".
+
+With a new version of veraPDF, the list `doc/verification-rules.adoc` and the test files in `src/test/resources/verifyable-rules` have to be compared with its rules.
+
+[[specifications]]
+== ZUGFeRD / Factur-X and XRechnung
+
+* ZUGFeRD / Factur-X: https://www.ferd-net.de[FeRD]. Only read it there: nothing of its content or logos may get into the program.
+* XRechnung: https://xeinkauf.de/xrechnung/[KoSIT] and its https://github.com/itplr-kosit/xrechnung-schematron/releases[rules].
+
+A new version usually needs a new version of Mustang first. Then check the profiles and their ids (`PROFILE_...` in `InvoiceData.java`) and "Profiles and Versions" in both manuals.
+
+[[standard]]
+== EN 16931-1
+
+The names, help texts and business rules of the fields are in `business-terms*.properties` and `business-terms-help*.properties`. They are written by hand: short hints in our own words, in English and German, not the wording of the standard.
+
+. Look for a new edition or amendment at https://www.dinmedia.de[DIN Media].
+. Compare the fields and rules with the edition used so far and change only what is different, in both languages.
+. The XML paths come from `cii-xr.xsl` of https://github.com/itplr-kosit/xrechnung-visualization/releases[KoSIT xrechnung-visualization].
+. Update the edition in the comments of these files, in `AboutInfo.java` and in both READMEs. The statement about CEN and DIN has to stay there.
+
+[[law]]
+== Law and taxes
+
+Written into the program or the manuals by hand:
+
+* "Which profile is legal?" in both manuals, with the date of its state: the obligations for e-invoices in Germany, France and other countries.
+* The VAT rate of 19 % proposed for new items (`ItemsPanel.java`).
+* The limit of 250 € for small invoices, in both manuals.
+* The statutory default interest (§ 288 BGB): the program explains how it is made up (`manager.settings.interest.tip`), users enter the rate themselves. The base rate changes on 1 January and 1 July, but isn't in the program.
+
+[[trusted-lists]]
+== EU Trusted Lists
+
+The program checks signatures with the lists of the EU. It downloads them itself, but the certificates that sign the main list are part of the program: `src/main/resources/dss/eu-lotl-keystore.p12`, announced in the Official Journal `OJ_URL` in `EuTrustedLists.java`.
+
+. Search https://ec.europa.eu/tools/lotl/eu-lotl.xml[the main list] for `eur-lex.europa.eu/eli`. If it names another Official Journal than `OJ_URL`, the program tells its users that it is outdated.
+. Then take the new key store from the https://github.com/esig/dss-demonstrations[DSS demonstrations], compare its certificates with those in the Official Journal and change `OJ_URL`.
+
+[[payment-code]]
+== Payment QR code
+
+The code follows the guideline EPC069-12 of the https://www.europeanpaymentscouncil.eu[European Payments Council].
+
+*Somebody has to do this check in a browser:* the website blocks programs from its document list.
+
+. Open the https://www.europeanpaymentscouncil.eu/search?qry=EPC069-12[document search for "EPC069-12"]. If the link doesn't work, type `EPC069-12` into the search of the website.
+. Look for "Quick Response Code - Guidelines to Enable the Data Capture for the Initiation of a SEPA Credit Transfer" with a version higher than the one in the overview. Only the version counts: the list can show a newer date for the same version. The date of issue is in the PDF.
+. For a new version, compare the version history and the rules in the PDF with `PaymentCode.java`. Then change the version there and the link in both manuals.
+
+[[libraries]]
+== Libraries
+
+The versions are in `build.gradle`, `buildSrc/build.gradle` and `plugins/*/build.gradle`. The comments there say which ones depend on each other. The most important:
+
+* PDFBox and veraPDF: at least the versions Mustang uses, newer ones for security fixes.
+* DSS: built on a version of PDFBox and Bouncy Castle, update them together.
+* Apache POI and jSVGIcon are also in `buildSrc/build.gradle`: the same version in both places.
+* Jackson and Commons Codec are newer than the other libraries ask for, because of known vulnerabilities.
+
+Look for vulnerabilities at https://osv.dev[osv.dev], but also in the release notes and on the page "Security" of the projects on GitHub: osv.dev didn't know those of veraPDF. The most important are the libraries that read files of others: PDFBox, jbig2-imageio, veraPDF, DSS, Mustang, ZXing, ez-vcard and Apache POI.
+
+If a library is new or gone, update "Appendix: Dependencies" in both manuals. The list in the About dialog and `THIRD-PARTY-LICENSES.txt` are made by the build.
+
+[[java]]
+== Java runtime and build tools
+
+* The installers contain the Java runtime of the JDK that runs Gradle (Eclipse Temurin 25, `gradle/gradle-daemon-jvm.properties`). Install its newest update before building a release, else users get old security holes.
+* Gradle: `gradle/wrapper/gradle-wrapper.properties`.
+* WiX Toolset for the Windows installer, with its extensions, see `build.gradle`.

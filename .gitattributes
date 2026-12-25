@@ -2,3 +2,5 @@
 *.png binary
 *.ttf binary
 *.jar binary
+*.pdf binary
+*.svg binary

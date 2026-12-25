@@ -1,0 +1,6 @@
+{
+  "blankLayout": "blank.json",
+  "layouts": [
+    {"id": "plain", "file": "plain.json"}
+  ]
+}

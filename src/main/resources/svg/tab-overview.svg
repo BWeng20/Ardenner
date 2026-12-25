@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of a tab of the Invoice Manager (ColorTabs): a bar chart. The color is the text color of the tab. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          d="M4,20.5 H20 M7,17 V12 M12,17 V5 M17,17 V9"/>
+</svg>

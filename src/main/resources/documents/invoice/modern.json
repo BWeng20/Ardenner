@@ -1,0 +1,222 @@
+{
+  "format" : "ardenner-layout",
+  "version" : 1,
+  "document" : "invoice",
+  "font" : {
+    "name" : "Arimo",
+    "size" : 10
+  },
+  "fields" : [ {
+    "id" : "seller.name",
+    "page" : 1,
+    "rect" : [ 140, 19.9, 65, 5 ],
+    "bold" : true,
+    "label" : false
+  }, {
+    "id" : "seller.street",
+    "page" : 1,
+    "rect" : [ 140, 23.9, 65, 5 ],
+    "label" : false
+  }, {
+    "id" : "seller.zip",
+    "page" : 1,
+    "rect" : [ 140, 27.9, 11, 5 ],
+    "label" : false
+  }, {
+    "id" : "seller.city",
+    "page" : 1,
+    "rect" : [ 151, 27.9, 54, 5 ],
+    "label" : false
+  }, {
+    "id" : "seller.phone",
+    "page" : 1,
+    "rect" : [ 140, 35.9, 65, 5 ],
+    "label" : true
+  }, {
+    "id" : "seller.email",
+    "page" : 1,
+    "rect" : [ 140, 40.2, 65, 5 ],
+    "size" : 9,
+    "label" : false
+  }, {
+    "id" : "seller.address",
+    "page" : 1,
+    "rect" : [ 26, 50.2, 85, 3 ],
+    "size" : 6,
+    "singleLine" : true,
+    "label" : false
+  }, {
+    "id" : "buyer.address",
+    "page" : 1,
+    "rect" : [ 26, 54.9, 85, 25 ],
+    "label" : false
+  }, {
+    "type" : "text",
+    "text" : {
+      "de" : "Datum",
+      "en" : "Date"
+    },
+    "page" : 1,
+    "rect" : [ 131, 74.9, 25, 5 ],
+    "bold" : true
+  }, {
+    "type" : "text",
+    "text" : {
+      "de" : "Rechnungs-Nr.",
+      "en" : "Invoice no."
+    },
+    "page" : 1,
+    "rect" : [ 131, 79.9, 26, 5 ],
+    "bold" : true
+  }, {
+    "id" : "issueDate",
+    "page" : 1,
+    "rect" : [ 157, 74.9, 37, 5 ],
+    "align" : "right",
+    "label" : false
+  }, {
+    "id" : "number",
+    "page" : 1,
+    "rect" : [ 157, 79.9, 37, 5 ],
+    "align" : "right",
+    "label" : false
+  }, {
+    "id" : "page",
+    "page" : 1,
+    "rect" : [ 157, 84.9, 37, 5 ],
+    "align" : "right",
+    "label" : false
+  }, {
+    "type" : "text",
+    "text" : {
+      "de" : "Ihre Rechnung",
+      "en" : "Your invoice"
+    },
+    "page" : 1,
+    "rect" : [ 26, 104, 100, 7 ],
+    "size" : 14,
+    "bold" : true
+  }, {
+    "type" : "text",
+    "text" : {
+      "de" : "Bankverbindung",
+      "en" : "Bank details"
+    },
+    "page" : 1,
+    "rect" : [ 51, 271.7, 51, 4 ],
+    "size" : 8,
+    "bold" : true
+  }, {
+    "id" : "seller.accountHolder",
+    "page" : 1,
+    "rect" : [ 51, 275.7, 51, 3.5 ],
+    "size" : 8,
+    "label" : false
+  }, {
+    "id" : "seller.iban",
+    "page" : 1,
+    "rect" : [ 51, 279.2, 51, 3.5 ],
+    "size" : 8,
+    "label" : true
+  }, {
+    "id" : "seller.bic",
+    "page" : 1,
+    "rect" : [ 51, 282.7, 51, 3.5 ],
+    "size" : 8,
+    "label" : true
+  }, {
+    "type" : "text",
+    "text" : {
+      "de" : "Steuerangaben",
+      "en" : "Tax details"
+    },
+    "page" : 1,
+    "rect" : [ 104, 271.7, 41, 4 ],
+    "size" : 8,
+    "bold" : true
+  }, {
+    "id" : "seller.vatId",
+    "page" : 1,
+    "rect" : [ 104, 275.7, 41, 3.5 ],
+    "size" : 8,
+    "label" : true
+  }, {
+    "id" : "seller.taxId",
+    "page" : 1,
+    "rect" : [ 104, 279.2, 41, 3.5 ],
+    "size" : 8,
+    "label" : true
+  }, {
+    "id" : "seller.contactName",
+    "page" : 1,
+    "rect" : [ 146, 275.7, 59, 3.5 ],
+    "size" : 8,
+    "label" : {
+      "rect" : [ 146, 271.7, 59, 4 ]
+    }
+  }, {
+    "id" : "number",
+    "page" : "next",
+    "rect" : [ 131, 20, 63, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "page",
+    "page" : "next",
+    "rect" : [ 131, 25, 63, 5 ],
+    "align" : "right"
+  } ],
+  "body" : {
+    "regions" : [ {
+      "page" : 1,
+      "rect" : [ 26, 111.5, 168, 148.5 ]
+    }, {
+      "page" : "next",
+      "rect" : [ 26, 35, 168, 225 ]
+    } ],
+    "parts" : [ "lines", "totals", {
+      "id" : "dueDate",
+      "size" : 9
+    }, {
+      "id" : "paymentReference",
+      "size" : 9
+    }, {
+      "id" : "deliveryDate",
+      "size" : 9
+    }, {
+      "id" : "period",
+      "size" : 9
+    }, {
+      "id" : "buyerReference",
+      "size" : 9
+    }, {
+      "id" : "vatExemptionReason",
+      "size" : 9,
+      "label" : false
+    }, {
+      "id" : "buyer.vatId",
+      "size" : 9
+    }, {
+      "id" : "paymentTerms",
+      "size" : 9,
+      "label" : false
+    }, {
+      "id" : "note",
+      "size" : 9,
+      "label" : false
+    } ]
+  },
+  "table" : {
+    "columns" : [ "quantity", "unit", "name", "price", "vatPercent", "total" ],
+    "header" : true,
+    "lines" : {
+      "header" : 0,
+      "rows" : 0.3,
+      "end" : 1.4,
+      "totals" : 0
+    },
+    "backgrounds" : {
+      "rows" : "#f5f5f5"
+    },
+    "overhang" : 3
+  }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of a round page tool button (RoundSvgButton): a QR code with its three big squares and some modules. The
+         color is the foreground color of the button. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"
+          d="M6,6 H10.5 V10.5 H6 Z M13.5,6 H18 V10.5 H13.5 Z M6,13.5 H10.5 V18 H6 Z"/>
+    <path fill="currentColor" stroke="none"
+          d="M7.6,7.6 H8.9 V8.9 H7.6 Z M15.1,7.6 H16.4 V8.9 H15.1 Z M7.6,15.1 H8.9 V16.4 H7.6 Z
+             M12.9,12.9 H14.8 V14.8 H12.9 Z M16.8,12.9 H18.7 V14.8 H16.8 Z M14.8,14.8 H16.8 V16.8 H14.8 Z
+             M12.9,16.8 H14.8 V18.7 H12.9 Z M16.8,16.8 H18.7 V18.7 H16.8 Z"/>
+</svg>

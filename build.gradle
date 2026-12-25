@@ -1,13 +1,13 @@
 plugins {
     id 'java'
     id 'application'
-    id 'edu.sc.seis.launch4j' version '4.0.0'
     id 'org.asciidoctor.jvm.convert' version '4.0.5'
-    id 'org.asciidoctor.jvm.pdf' version '4.0.5'
 }
 
+// Gradle runs on JDK 25 (Eclipse Temurin, see gradle/gradle-daemon-jvm.properties), whatever JAVA_HOME is: it finds
+// an installed one or downloads it. The code is compiled for Java 17; the installers get a runtime made from JDK 25.
 group = 'io.github.bweng20'
-version = '3.0'
+version = '4.0'
 
 
 repositories {
@@ -18,14 +18,68 @@ ext {
     junitVersion = '5.14.4'
     picocliVersion = '4.7.7'
     mustangVersion = '2.26.0'
-    // Keep in sync with the version Mustang uses (see 'gradlew dependencies'), otherwise Gradle silently upgrades.
+    // At least the versions Mustang uses (see 'gradlew dependencies'), otherwise Gradle silently upgrades. veraPDF is newer
+    // than that of Mustang 2.26.0 because of a vulnerability: a small PDF with nested attachments could block the check.
     pdfboxVersion = '3.0.8'
-    verapdfVersion = '1.30.2'
+    verapdfVersion = '1.30.4'
+    // EU DSS checks the signatures. It is built on a PDFBox and a Bouncy Castle version: keep them the same (see
+    // 'gradlew dependencies'), update DSS when they are updated.
+    dssVersion = '6.5.2'
 }
 
 java {
     modularity.inferModulePath = true
 }
+
+subprojects {
+    group = rootProject.group
+    version = rootProject.version
+    repositories {
+        mavenCentral()
+    }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+        options.encoding = 'UTF-8'
+    }
+}
+
+// The licenses a library declares in its POM, or in a parent POM, as a list of [name, url]: for the list of the libraries
+// of the program and for the descriptors of the plugins (gradle/mailmerge-plugin.gradle). The POMs come from the Gradle
+// cache (they were downloaded for the dependency resolution), so this works offline.
+ext.pomLicenses = { Project p, String group, String artifact, String version ->
+    def pomFile = { String g, String a, String v ->
+        def result = p.dependencies.createArtifactResolutionQuery()
+                .forModule(g, a, v)
+                .withArtifacts(org.gradle.maven.MavenModule, org.gradle.maven.MavenPomArtifact)
+                .execute()
+        def pom = result.resolvedComponents.collectMany { it.getArtifacts(org.gradle.maven.MavenPomArtifact) }
+                .findAll { it instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult }
+                .collect { it.file }.find()
+        if (pom == null)
+            p.logger.warn("No POM for {}:{}:{}", g, a, v)
+        return pom
+    }
+    def read
+    read = { String g, String a, String v, int depth ->
+        def pom = pomFile(g, a, v)
+        if (pom == null)
+            return []
+        def xml = new groovy.xml.XmlSlurper(false, false).parse(pom)
+        def found = xml.licenses.license.collect { [it.name.text().trim().replaceAll('\\s+', ' '), it.url.text().trim()] }
+        if (!found.isEmpty() || depth > 5 || xml.parent.size() == 0)
+            return found
+        return read(xml.parent.groupId.text().trim(), xml.parent.artifactId.text().trim(),
+                xml.parent.version.text().trim(), depth + 1)
+    }
+    return read(group, artifact, version, 0)
+}
+
+// The plugins of the mail merge that come with the program: their jars and descriptors are resources of the program
+// (plugins/<id>/), their libraries are downloaded when the user installs them.
+def bundledPlugins = [':mailmerge-xlsx']
+bundledPlugins.each { evaluationDependsOn(it) }
+// The version of the Excel plugin, for the tests (they write Excel files).
+def poiVersion = project(':mailmerge-xlsx').ext.poiVersion
 
 // The code needs Java 17 (records, pattern matching). Fix the byte code level, independent of the JDK used to build.
 tasks.withType(JavaCompile).configureEach {
@@ -41,33 +95,80 @@ tasks.withType(Javadoc).configureEach {
 
 dependencies {
 
-    implementation "com.formdev:flatlaf:3.7.2"
-    implementation "com.formdev:flatlaf-fonts-roboto:2.137"
-    implementation "io.github.bweng20:jSVGIcon:1.6"
+    implementation project(':mailmerge-api')
+    // The test of the plugins installs the XLSX plugin from the jars of the test class path, and writes Excel files.
+    testImplementation project(':mailmerge-xlsx')
+    testImplementation "org.apache.poi:poi-ooxml:${poiVersion}"
 
-    implementation 'org.bouncycastle:bcprov-jdk18on:1.86'
-    implementation 'org.bouncycastle:bcpkix-jdk18on:1.86'
+    implementation "com.formdev:flatlaf:3.8"
+    implementation "com.formdev:flatlaf-fonts-inter:4.1"
+    implementation "com.formdev:flatlaf-fonts-jetbrains-mono:2.304"
+    implementation "com.formdev:flatlaf-fonts-roboto:2.137"
+    implementation "com.formdev:flatlaf-fonts-roboto-mono:3.000"
+    implementation "io.github.bweng20:jSVGIcon:1.7.1"
+
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.87'
 
     implementation "org.apache.pdfbox:pdfbox:${pdfboxVersion}"
     implementation "org.apache.pdfbox:fontbox:${pdfboxVersion}"
+    // ImageIO plugin, PDFBox needs it to decode JBIG2 images (scans). It has its own version numbers.
+    implementation 'org.apache.pdfbox:jbig2-imageio:3.0.5'
     // Version used by PDFBox, otherwise Gradle silently upgrades.
     implementation 'commons-logging:commons-logging:1.4.0'
 
-    implementation "org.mustangproject:library:${mustangVersion}"
-    implementation "org.mustangproject:validator:${mustangVersion}"
-    // veraPDF is used directly (PdfaValidator), not only through the Mustang validator. Version used by Mustang,
-    // otherwise Gradle silently upgrades.
+    // Left out of Mustang, about 24 MB, only for parts of it the program doesn't use: FOP with Batik renders an invoice
+    // as a readable PDF (ZUGFeRDVisualizer), en16931-cii2ubl with the UBL schemas converts CII to UBL (CIIToUBL). None
+    // of the classes used here reaches them (jdeps, Mustang 2.26.0). Check again when Mustang is updated. Both
+    // dependencies exclude them: the validator brings the library, too.
+    implementation("org.mustangproject:library:${mustangVersion}") {
+        exclude group: 'org.apache.xmlgraphics', module: 'fop-core'
+        exclude group: 'com.helger', module: 'en16931-cii2ubl'
+    }
+    implementation("org.mustangproject:validator:${mustangVersion}") {
+        exclude group: 'org.apache.xmlgraphics', module: 'fop-core'
+        exclude group: 'com.helger', module: 'en16931-cii2ubl'
+    }
+    // veraPDF is used directly (PdfaValidator), not only through the Mustang validator. At least the version
+    // used by Mustang, otherwise Gradle silently upgrades.
     implementation "org.verapdf:core-jakarta:${verapdfVersion}"
     implementation "org.verapdf:validation-model-jakarta:${verapdfVersion}"
     implementation "org.verapdf:metadata-fixer-jakarta:${verapdfVersion}"
     implementation "org.verapdf:feature-reporting-jakarta:${verapdfVersion}"
     implementation 'org.slf4j:slf4j-nop:2.0.20'
-    // Seller presets (sellers.json). Version used by Mustang, otherwise Gradle silently upgrades.
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+    // EU DSS (LGPL 2.1): signatures of PDFs (PAdES) through PDFBox, the EU Trusted Lists, revocation checks. The
+    // policy modules and dss-cms-object are only test dependencies in DSS, but the validation needs them.
+    implementation "eu.europa.ec.joinup.sd-dss:dss-pades-pdfbox:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-validation:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-tsl-validation:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-cms-object:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-policy-jaxb:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-policy-crypto-xml:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-service:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-utils-apache-commons:${dssVersion}"
+    implementation "eu.europa.ec.joinup.sd-dss:dss-crl-parser-x509crl:${dssVersion}"
+    // Reads and writes the JSON files. Newer than the version Mustang asks for, because of known vulnerabilities.
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
+    constraints {
+        implementation('commons-codec:commons-codec:1.23.0') {
+            because 'known vulnerabilities in 1.18.0, which DSS brings'
+        }
+    }
+
+    // Reads and writes vCards: import and export of the contacts of a business. Only the core of it, see below.
+    implementation('com.googlecode.ez-vcard:ez-vcard:0.12.3') {
+        // Only for hCard (vCards in HTML), not used.
+        exclude group: 'org.jsoup', module: 'jsoup'
+        exclude group: 'org.freemarker', module: 'freemarker'
+    }
+
+    // Creates and reads QR codes. Only the core, it has no dependencies.
+    implementation 'com.google.zxing:core:3.6.0'
 
     implementation("info.picocli:picocli:${picocliVersion}")
     annotationProcessor("info.picocli:picocli-codegen:${picocliVersion}")
 
+    compileOnly("org.jetbrains:annotations:26.0.2")
     testImplementation "org.junit.jupiter:junit-jupiter-api:${junitVersion}"
     testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}"
     // Gradle 8 brings an older launcher, which doesn't match the engine of JUnit 5.14.
@@ -78,6 +179,30 @@ dependencies {
 // before compiling, together with the build date and the libraries the tool uses.
 def versionSourceDir = layout.buildDirectory.dir('generated/sources/version/java')
 
+// The Java runtime and the launchers of the installers: jlink and jpackage make them from the JDK that runs Gradle.
+// Their license (GPL 2.0 with the Classpath Exception) asks to tell the recipients where the source code is: the
+// release file of the JDK names it. The entry problem says why that note would be wrong for this JDK (else null).
+def javaRuntime = {
+    def home = new File(System.getProperty('java.home'))
+    def release = new Properties()
+    new File(home, 'release').withInputStream { release.load(it) }
+    def value = { String key -> (release.getProperty(key) ?: '').replaceAll('^"|"$', '') }
+    def repo = value('SOURCE_REPO').replaceFirst(/\.git$/, '')
+    def feature = value('JAVA_VERSION').tokenize('.').find()
+    if (!repo && feature && value('IMPLEMENTOR') == 'Oracle Corporation')
+        repo = "https://github.com/openjdk/jdk${feature}u"
+    def commit = value('SOURCE').find(/git:(\w+)/) { m, c -> c }
+    def license = new File(home, 'legal/java.base/LICENSE')
+    def text = license.exists() ? license.text : ''
+    def gpl = text.startsWith('The GNU General Public License (GPL)') && text.contains('"CLASSPATH" EXCEPTION TO THE GPL')
+    def problem = !gpl
+            ? "its license (${license}) is not the GPL with the Classpath Exception"
+            : !repo || !commit ? "its release file names no source repository or commit" : null
+    [name   : "${value('IMPLEMENTOR')} ${value('IMPLEMENTOR_VERSION') ?: value('JAVA_RUNTIME_VERSION')}".trim(),
+     source : "${repo}, commit ${commit}",
+     problem: problem]
+}()
+
 tasks.register('generateVersion') {
     def outputDir = versionSourceDir
     def versionText = project.version.toString()
@@ -85,57 +210,39 @@ tasks.register('generateVersion') {
     def runtime = configurations.runtimeClasspath
     inputs.property('version', versionText)
     inputs.property('buildDate', buildDate)
+    inputs.property('javaRuntime', javaRuntime.toString())
     inputs.files(runtime)
     outputs.dir(outputDir)
     def licenseFileProvider = layout.buildDirectory.file('licenses/THIRD-PARTY-LICENSES.txt')
+    // The descriptors of the bundled plugins, for the licenses of their libraries.
+    def pluginDescriptors = files(bundledPlugins.collect { project(it).tasks.named('pluginDescriptor') })
+    inputs.files(pluginDescriptors)
     outputs.file(licenseFileProvider)
     doLast {
         // All libraries of the runtime classpath (direct and transitive), e.g. "org.apache.pdfbox:pdfbox:3.0.8",
         // with the license declared in their POM (or a parent POM) as "name|url", in the same order.
         def modules = new TreeMap<String, String>()
         runtime.resolvedConfiguration.resolvedArtifacts.each {
+            // The projects of this build (mailmerge-api) are part of the program.
+            if (it.id.componentIdentifier instanceof ProjectComponentIdentifier)
+                return
             def id = it.moduleVersion.id
             modules.put("${id.group}:${id.name}".toString(), id.version)
-        }
-        // The POM comes from the Gradle cache (it was downloaded for the dependency resolution), so this works offline.
-        def pomFile = { String g, String a, String v ->
-            def result = project.dependencies.createArtifactResolutionQuery()
-                    .forModule(g, a, v)
-                    .withArtifacts(org.gradle.maven.MavenModule, org.gradle.maven.MavenPomArtifact)
-                    .execute()
-            def pom = result.resolvedComponents.collectMany { it.getArtifacts(org.gradle.maven.MavenPomArtifact) }
-                    .findAll { it instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult }
-                    .collect { it.file }.find()
-            if (pom == null)
-                logger.warn("No POM for {}:{}:{}", g, a, v)
-            return pom
-        }
-        def readLicenses
-        readLicenses = { String g, String a, String v, int depth ->
-            def pom = pomFile(g, a, v)
-            if (pom == null)
-                return []
-            def xml = new groovy.xml.XmlSlurper(false, false).parse(pom)
-            def found = xml.licenses.license.collect { [it.name.text().trim().replaceAll('\\s+', ' '), it.url.text().trim()] }
-            if (!found.isEmpty() || depth > 5 || xml.parent.size() == 0)
-                return found
-            return readLicenses(xml.parent.groupId.text().trim(), xml.parent.artifactId.text().trim(),
-                    xml.parent.version.text().trim(), depth + 1)
         }
         def quote = { String s -> '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"' }
         def libraries = []
         def licenses = []
         modules.each { key, version ->
             def (g, a) = key.split(':')
-            def found = readLicenses(g, a, version, 0)
+            def found = pomLicenses(project, g, a, version)
             libraries << "${key}:${version}".toString()
             licenses << (found.isEmpty() ? '|' : found.collect { it[0] }.join(' or ') + '|' + found[0][1])
         }
         def libraryLines = libraries.collect { '            ' + quote(it) }.join(',\n')
         def licenseLines = licenses.collect { '            ' + quote(it) }.join(',\n')
-        def file = outputDir.get().file('com/bw/pdfixit/BuildVersion.java').asFile
+        def file = outputDir.get().file('com/bw/ardenner/BuildVersion.java').asFile
         file.parentFile.mkdirs()
-        file.text = """package com.bw.pdfixit;
+        file.text = """package com.bw.ardenner;
 
 /**
  * Version, build date, libraries and their licenses of the tool, written by the Gradle task generateVersion. Do not edit.
@@ -170,12 +277,12 @@ ${licenseLines}
 """
         // The license overview for the distribution (MPL 2.0 asks to tell the recipients where the source is).
         def lines = []
-        lines << "Third-party components of PDFixit ${versionText}"
+        lines << "Third-party components of Ardenner ${versionText}"
         lines << ''
         lines << 'Licenses as declared in the POM of each library (generated by the build).'
         lines << ''
-        lines << 'veraPDF (org.verapdf:*) is dual-licensed under GPL-3.0 or MPL-2.0. PDFixit uses it under the'
-        lines << 'Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/). PDFixit does not modify veraPDF.'
+        lines << 'veraPDF (org.verapdf:*) is dual-licensed under GPL-3.0 or MPL-2.0. Ardenner uses it under the'
+        lines << 'Mozilla Public License 2.0 (https://www.mozilla.org/MPL/2.0/). Ardenner does not modify veraPDF.'
         lines << 'The source code of veraPDF is available at https://github.com/veraPDF/veraPDF-library'
         lines << ''
         libraries.eachWithIndex { lib, i ->
@@ -185,6 +292,30 @@ ${licenseLines}
         }
         lines << ''
         lines << 'Arimo, Tinos, Cousine (fonts, embedded into PDF/A documents): Apache License 2.0'
+        lines << ''
+        // Their libraries are not shipped: the program downloads them when the user installs the plugin.
+        pluginDescriptors.files.sort().each { f ->
+            def d = new groovy.json.JsonSlurper().parse(f, 'UTF-8')
+            lines << "Plugin \"${d.name.en}\" (${d.id}), part of Ardenner. Its libraries are not part of the distribution:"
+            lines << 'the program downloads them from a Maven repository when the user installs the plugin.'
+            lines << ''
+            d.libraries.each { l ->
+                lines << "${l.group}:${l.artifact}:${l.version}"
+                lines << "    ${l.license?.name ?: 'unknown'}" + (l.license?.url ? " (${l.license.url})" : '')
+            }
+        }
+        lines << ''
+        // The note on the Java runtime must be true: the build stops for a JDK whose license or source is different.
+        if (javaRuntime.problem)
+            throw new GradleException("The JDK ${System.getProperty('java.home')} can't be shipped as described in " +
+                    "THIRD-PARTY-LICENSES.txt: ${javaRuntime.problem}.")
+        lines << 'Java runtime and launchers of the installers and the portable archive,'
+        lines << "made from ${javaRuntime.name}:"
+        lines << '    the runtime (folder runtime or lib/runtime) by jlink, the launchers (Ardenner.exe, Ardenner-Invoices.exe,'
+        lines << '    Ardenner-cli.exe; on Linux bin/* and lib/libapplauncher.so) by jpackage.'
+        lines << '    GNU General Public License, version 2, with the Classpath Exception. The license texts and the notices'
+        lines << '    of the parts of the runtime are in its folder legal.'
+        lines << "    Source code: ${javaRuntime.source}"
         def licenseFile = licenseFileProvider.get().asFile
         licenseFile.parentFile.mkdirs()
         licenseFile.text = lines.join(System.lineSeparator()) + System.lineSeparator()
@@ -196,81 +327,151 @@ tasks.named('compileJava') {
     dependsOn 'generateVersion'
 }
 
-// The license is shown in the About dialog.
+// The list of the bundled plugins, plugins/index.txt: one id per line.
+def pluginIndexDir = layout.buildDirectory.dir('generated/plugins')
+tasks.register('pluginIndex') {
+    def ids = bundledPlugins.collect { project(it).ext.plugin.id }
+    inputs.property('ids', ids)
+    outputs.dir(pluginIndexDir)
+    doLast {
+        def file = pluginIndexDir.get().file('plugins/index.txt').asFile
+        file.parentFile.mkdirs()
+        file.text = ids.join('\n') + '\n'
+    }
+}
+
+// The license is shown in the About dialog. The logo doc/Ardenner.svg is the icon of the program windows.
 processResources {
     from(layout.projectDirectory.file('LICENSE'))
+    from(layout.projectDirectory.file('doc/Ardenner.svg')) { rename { 'icon.svg' } }
+    from(tasks.named('pluginIndex'))
+    bundledPlugins.each { path ->
+        def p = project(path)
+        from(p.tasks.named('jar')) { into "plugins/${p.ext.plugin.id}" }
+        from(p.tasks.named('pluginDescriptor')) { into "plugins/${p.ext.plugin.id}" }
+    }
 }
 
 test {
     useJUnitPlatform()
     // The tests check English texts, whatever the language of the machine is.
-    systemProperty 'pdfixit.lang', 'en'
+    systemProperty 'ardenner.lang', 'en'
+    // Not the plugins of the user: the tests would install or update them.
+    systemProperty 'ardenner.plugins', layout.buildDirectory.dir('test-plugins').get().asFile.absolutePath
+    // veraPDF checks many files in VerifiableRulesRepairTest.
+    maxHeapSize = '2g'
 }
 
 javadoc.options.addStringOption('Xdoclint:none', '-quiet')
 javadoc.options.addStringOption('stylesheetfile', 'doc/javadoc.css')
 
 application {
-    mainClass = 'com.bw.pdfixit.Main'
+    // The start of the user interface: hands over to a Ardenner that runs already, else com.bw.ardenner.Main.
+    mainClass = 'com.bw.ardenner.ArdennerLauncher'
 }
 
 tasks.register('copyPngs', Copy) {
     from layout.projectDirectory.dir("doc")
-    include("*.png")
+    // The screenshots of the manual.
+    include("*.png", "*.svg")
     into layout.buildDirectory.dir("doc/doc")
 }
 
 
 tasks.register('copyDoc', Copy) {
     dependsOn(copyPngs)
+    // The manual, and the README for the license part that the manual includes.
     from(layout.projectDirectory) {
-        include "README.adoc", "README.*.adoc"
+        include "README.adoc", "README.*.adoc", "doc/manual.adoc", "doc/manual.*.adoc"
     }
     into layout.buildDirectory.dir("doc")
 }
 
-pdfThemes {
-    local 'basic', {
-        themeDir = file('src/docs/themes')
-        themeName = 'basic'
+// The fonts of the manual: Roboto and Roboto Mono, the same files the program brings along (FlatLaf font jars).
+// They are put into the page as data URIs: browsers don't load fonts from files beside a local page.
+def manualFontJars = configurations.runtimeClasspath.filter { it.name.startsWith('flatlaf-fonts-roboto') }
+
+tasks.register('manualFonts') {
+    def docinfo = layout.buildDirectory.file('doc/docinfo.html')
+    inputs.files(manualFontJars)
+    outputs.file(docinfo)
+    doLast {
+        // Family, file in the jar, style, weight.
+        def faces = [
+                ['Roboto', 'Roboto-Regular.ttf', 'normal', 400],
+                ['Roboto', 'Roboto-Italic.ttf', 'italic', 400],
+                ['Roboto', 'Roboto-Bold.ttf', 'normal', 700],
+                ['Roboto', 'Roboto-BoldItalic.ttf', 'italic', 700],
+                ['Roboto Mono', 'RobotoMono-Regular.ttf', 'normal', 400],
+                ['Roboto Mono', 'RobotoMono-Bold.ttf', 'normal', 700]]
+        def css = new StringBuilder('<style>\n')
+        faces.each { family, name, style, weight ->
+            byte[] bytes = null
+            manualFontJars.files.each { jar ->
+                new java.util.zip.ZipFile(jar).withCloseable { zip ->
+                    def entry = zip.entries().find { it.name.endsWith('/' + name) }
+                    if (entry != null)
+                        bytes = zip.getInputStream(entry).bytes
+                }
+            }
+            if (bytes == null)
+                throw new GradleException("Font $name not found in ${manualFontJars.files*.name}")
+            css << "@font-face{font-family:\"$family\";font-style:$style;font-weight:$weight;" +
+                    "src:url(data:font/ttf;base64,${bytes.encodeBase64()}) format(\"truetype\")}\n"
+        }
+        // Everything in Roboto, code in Roboto Mono.
+        css << '*{font-family:"Roboto",sans-serif !important}\n'
+        css << 'code,kbd,pre,pre *,samp,tt{font-family:"Roboto Mono",monospace !important}\n'
+        // Long ids (e.g. urn:...) in table cells may break, so that a table never gets wider than the page.
+        css << 'table.tableblock td,table.tableblock th{overflow-wrap:anywhere}\n'
+        css << '</style>\n'
+        docinfo.get().asFile.setText(css.toString(), 'UTF-8')
     }
 }
 
-
-asciidoctorPdf {
-    dependsOn(copyDoc)
-    // A changed theme or font creates the PDF again.
-    inputs.dir('src/docs/themes')
-    attributes 'pdf-themesdir': "${projectDir}/src/docs/themes",
-            'pdf-theme': 'basic', // Matches 'custom-theme.yml'
-            'pdf-fontsdir': "${projectDir}/src/docs/themes/fonts",
-            'toc': 'macro',
+// The manual (doc/manual.adoc and its translations) as one HTML page, opened in the browser. The pictures and the fonts are in the page
+// (data-uri, docinfo.html), the contents are a list on the left side. No web fonts and no icon fonts: nothing is
+// loaded from the internet.
+asciidoctor {
+    dependsOn(copyDoc, manualFonts)
+    inputs.files(tasks.named('manualFonts'))
+    sourceDir = layout.buildDirectory.dir('doc')
+    sources {
+        include 'doc/manual.adoc', 'doc/manual.*.adoc'
+    }
+    // The base is the copied sources, so the manual may include the license part of the README beside them.
+    baseDirFollowsSourceDir()
+    outputDir = layout.buildDirectory.dir('doc/html')
+    // The pictures are in the page, nothing to copy.
+    resources {
+        exclude '**'
+    }
+    attributes 'manual': '',
+            // The screenshots lie beside the manual.
+            'imagesdir': layout.buildDirectory.dir('doc/doc').get().asFile.absolutePath,
+            'readme-dir': layout.buildDirectory.dir('doc').get().asFile.absolutePath,
+            'data-uri': '',
+            'toc': 'left',
             'toclevels': '2',
             'sectnums': '',
-            'icons': 'font'
-
-    asciidoctorj {
-        options 'verbose': true
-    }
-
-    sourceDir  file('build/doc')
-    sources {
-        include 'README.adoc', 'README.*.adoc'
-    }
-    outputDir = file('build/doc/pdf')
-
+            'webfonts!': '',
+            'docinfo': 'shared',
+            'docinfodir': layout.buildDirectory.dir('doc').get().asFile.absolutePath,
+            'icons!': '',
+            'nofooter': ''
 }
 
-// The README as PDF is the manual. It is not part of the jar but lies beside it (see Manual.java), in the
-// distributions and when running with Gradle. asciidoctorPdf is only executed again if the README changed.
+// The manual is not part of the jar but lies beside it (see Manual.java), in the distributions and when running with
+// Gradle. asciidoctor is only executed again if the manual or the README changed.
 tasks.register('bundleManual', Copy) {
-    dependsOn asciidoctorPdf
-    // README.pdf is the English manual, README.de.pdf the German one (manual_de.pdf), and so on.
-    from(layout.buildDirectory.dir('doc/pdf')) {
-        include 'README*.pdf'
-        rename 'README.pdf', 'manual.pdf'
-        rename(/README\.(\w+)\.pdf/, 'manual_$1.pdf')
+    dependsOn asciidoctor
+    // manual.html is the English manual, manual.de.html the German one (manual_de.html), and so on.
+    from(layout.buildDirectory.dir('doc/html')) {
+        include '**/manual*.html'
+        eachFile { path = name }
+        rename(/manual\.(\w+)\.html/, 'manual_$1.html')
     }
+    includeEmptyDirs = false
     into layout.buildDirectory.dir('manual')
 }
 
@@ -290,12 +491,44 @@ distributions.main.contents {
 
 tasks.named('run') {
     dependsOn 'bundleManual'
-    systemProperty 'pdfixit.manual', layout.buildDirectory.file('manual/manual.pdf').get().asFile.absolutePath
+    systemProperty 'ardenner.manual', layout.buildDirectory.file('manual/manual.html').get().asFile.absolutePath
+}
+
+// Ardenner Invoice Manager: invoices, letters and contacts of businesses, each in a folder (second program in the same jar).
+tasks.register('runInvoiceManager', JavaExec) {
+    group = 'application'
+    description = 'Runs Ardenner Invoice Manager.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.bw.ardenner.invoicemanager.InvoiceManagerLauncher'
 }
 
 tasks.register('cleanJreDir', Delete) {
     delete layout.buildDirectory.dir("jre").get()
 }
+
+// Deletes the temp folder of jpackage, which must be empty. jpackage makes the launchers in it read-only, and
+// File.delete can't remove read-only files on Windows.
+def deleteJpackageTemp = { File dir ->
+    if (dir.exists()) {
+        dir.eachFileRecurse { it.setWritable(true) }
+        if (!dir.deleteDir())
+            throw new GradleException("Can't delete ${dir}: is a file of it in use?")
+    }
+}
+
+// The system that runs the build: the installer packages and the runtime differ.
+def windows = org.gradle.internal.os.OperatingSystem.current().windows
+
+// The modules of the Java runtime of the installers. jdeps result for the runtime classpath (Mustang needs XML, SQL
+// and naming), plus logging for safety. The plugins are checked against it (pluginDescriptor), as they get no other.
+ext.jlinkModules = 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.prefs,java.sql,java.xml,jdk.xml.dom'
+// The modules of all security providers listed in java.security of the JDK: if one is missing, every lookup of a
+// SecureRandom searches the classpath for providers and loads and verifies BouncyCastle (~0.4 s), also when a
+// second start only hands its files over (UnixDomainSockets needs a SecureRandom). The list depends on the
+// system: SunMSCAPI is only in the JDKs for Windows. checkHandOver (after msi) finds a provider that is missing.
+ext.jlinkModules += ',java.security.jgss,java.smartcardio,java.xml.crypto,jdk.crypto.cryptoki,jdk.security.jgss'
+if (windows)
+    ext.jlinkModules += ',jdk.crypto.mscapi'
 
 tasks.register('jlink', Exec) {
     dependsOn cleanJreDir
@@ -303,70 +536,31 @@ tasks.register('jlink', Exec) {
     group = 'distribution'
 
     def imageDir = layout.buildDirectory.dir("jre").get()
-    def modulePath = "${System.getProperty('java.home')}/jmods"
+    def modulePath = new File(System.getProperty('java.home'), 'jmods')
 
-    // The jlink of the JDK that runs Gradle (it needs the matching jmods folder, which a plain JRE or some
-    // runtime-only builds like the JetBrains Runtime don't have).
-    def jlinkExe = new File(System.getProperty('java.home'), 'bin/jlink' + (org.gradle.internal.os.OperatingSystem.current().windows ? '.exe' : ''))
+    // The jlink of the JDK that runs Gradle. It takes the modules from the jmods folder of the JDK, or, if the JDK has
+    // none (e.g. Temurin 24 and newer), from the JDK itself (JEP 493). A plain JRE has no jlink.
+    def jlinkExe = new File(System.getProperty('java.home'), 'bin/jlink' + (windows ? '.exe' : ''))
+    def modules = jlinkModules
     doFirst {
-        if (!jlinkExe.exists() || !new File(modulePath).isDirectory())
-            throw new GradleException("The JDK ${System.getProperty('java.home')} has no jlink or jmods. Run Gradle with a full JDK.")
+        if (!jlinkExe.exists())
+            throw new GradleException("The JDK ${System.getProperty('java.home')} has no jlink. Run Gradle with a full JDK.")
     }
-    commandLine jlinkExe.absolutePath,
-            '--module-path', modulePath,
-            // jdeps result for the runtime classpath (Mustang needs XML, SQL and naming), plus logging for safety.
-            '--add-modules', 'java.base,java.compiler,java.desktop,java.logging,java.management,java.naming,java.prefs,java.sql,java.xml,jdk.xml.dom',
+    commandLine([jlinkExe.absolutePath]
+            + (modulePath.isDirectory() ? ['--module-path', modulePath.absolutePath] : [])
+            + ['--add-modules', modules,
             '--output', imageDir,
             '--strip-debug',
-            '--compress', '2',
+            // Since JDK 21 the levels are "zip-0" to "zip-9"; "2" (zip-6) is deprecated there, older jlinks only know it.
+            '--compress', Runtime.version().feature() >= 21 ? 'zip-6' : '2',
             '--no-header-files',
-            '--no-man-pages'
-}
-
-launch4j {
-    mainClassName = 'com.bw.pdfixit.Main'
-    outputDir = layout.buildDirectory.dir("launch4j").get().asFile.absolutePath
-    outfile = "PDFixit.exe"
-    icon = file('src/installer/icon.ico').absolutePath
-    bundledJrePath = 'jre'
-    // The bundled JRE is created by jlink from the JDK that runs the build, so it has no fixed version.
-    // Only a lower limit: the byte code needs Java 17 (see options.release).
-    jreMinVersion = '17'
-    headerType = 'gui'
-    requires64Bit = true
-    copyConfigurable = configurations.runtimeClasspath
-}
-
-tasks.register('distZipWithJre', Zip) {
-    group = "distribution"
-    dependsOn(jlink)
-    dependsOn(createExe)
-    dependsOn(bundleManual)
-    dependsOn(generateVersion)
-    from('build/launch4j')
-    from('build/jre') {
-        into 'jre'
-    }
-    from('build/libs') {
-        include '*.jar'
-        into 'lib'
-    }
-    // The licenses of the libraries (MPL 2.0 of veraPDF asks to name the source) lie beside the jar.
-    from(thirdPartyLicenses) {
-        into 'lib'
-    }
-    // The manual lies beside the jar.
-    from(tasks.named('bundleManual')) {
-        into 'lib'
-    }
-    archiveFileName = "PDFixit-${project.version}-jre.zip"
-    destinationDirectory = layout.buildDirectory.dir("distributions").get()
+            '--no-man-pages'])
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Windows installer (MSI) built by jpackage. It needs a JDK with WiX 4/5 support (JDK 24 or newer) and the WiX
 // Toolset (the "wix" command must be on the PATH, with the extensions WixToolset.UI.wixext and
-// WixToolset.Util.wixext). The JDK is the one that runs Gradle, or -PjpackageJdk=<JDK home> or JPACKAGE_JDK.
+// WixToolset.Util.wixext). jpackage is the one of the JDK that runs Gradle (JDK 25), as the runtime is.
 // The installer asks for the folder and whether to create shortcuts. The PDFs are not associated with the tool.
 // Installs for all users and asks for administrator rights. -PmsiPerUser builds a per-user installer instead.
 // ---------------------------------------------------------------------------------------------------------------
@@ -386,17 +580,31 @@ tasks.register('msiInput', Sync) {
     from(thirdPartyLicenses)
 }
 
+// The pictures of the installer pages: SVG files in src/installer, converted to BMP (WiX takes no SVG) by the task
+// type SvgToImage in buildSrc. A folder of their own, so the task stays up to date.
+def installerBitmapDir = layout.buildDirectory.dir('msi/bitmaps')
+
+tasks.register('installerBitmaps', SvgToImage) {
+    group = 'distribution'
+    description = 'Converts the pictures of the installer pages to BMP.'
+    svgFiles.from('src/installer/banner.svg', 'src/installer/dialog.svg')
+    format = 'bmp'
+    outputDir = installerBitmapDir
+}
+
 tasks.register('msi') {
     group = 'distribution'
     description = 'Creates the Windows installer (MSI) with jpackage.'
-    dependsOn msiInput, jlink
+    dependsOn msiInput, jlink, installerBitmaps
+    // Every installer is checked: a start that hands over must stay small also with the bundled runtime.
+    finalizedBy 'checkHandOver'
     def distDir = layout.buildDirectory.dir('distributions')
     def workDir = layout.buildDirectory.dir('msi')
     def jreDir = layout.buildDirectory.dir('jre')
     def jarName = jar.archiveFileName
     def perUser = project.hasProperty('msiPerUser')
-    // Default: the JDK that runs Gradle (JDK 24, see gradle/gradle-daemon-jvm.properties).
-    def jdkHome = (project.findProperty('jpackageJdk') ?: System.getenv('JPACKAGE_JDK') ?: System.getProperty('java.home')).toString()
+    // The JDK of the runtime: the launchers are part of what THIRD-PARTY-LICENSES.txt describes.
+    def jdkHome = System.getProperty('java.home')
     def appVersion = project.version.toString().tokenize('.').with { (it + ['0', '0', '0']).take(3).join('.') }
     def iconFile = file('src/installer/icon.ico')
     def licenseFile = file('LICENSE')
@@ -405,35 +613,368 @@ tasks.register('msi') {
         if (!jpackage.exists())
             throw new GradleException("jpackage not found: ${jpackage}")
         def work = workDir.get().asFile
-        // The second launcher has a console, so the command line options show their output.
+        // The second launcher has a console, so the command line options show their output. It is started from a
+        // console: no entry in the start menu, no shortcut on the desktop. It starts Main directly: a call of the
+        // command line never goes to a Ardenner that runs already.
         def cli = new File(work, 'cli-launcher.properties')
-        cli.text = 'win-console=true\n'
+        cli.text = 'main-class=com.bw.ardenner.Main\nwin-console=true\nwin-menu=false\nwin-shortcut=false\n'
+        // The third launcher starts Ardenner Invoice Manager, with its own entry in the start menu.
+        def invoices = new File(work, 'invoices-launcher.properties')
+        invoices.text = 'main-class=com.bw.ardenner.invoicemanager.InvoiceManagerLauncher\nwin-menu=true\nwin-shortcut=true\n'
+        // PDF files: Ardenner is offered in "Open with". Windows doesn't let an installer make itself the default
+        // program, the user chooses it. The program opens the files it gets as arguments (see Main).
+        def pdf = new File(work, 'pdf-association.properties')
+        pdf.text = 'extension=pdf\nmime-type=application/pdf\ndescription=PDF\n' +
+                "icon=${iconFile.absolutePath.replace('\\', '/')}\n"
+        // The pictures of the installer pages (see installerBitmaps). jpackage takes a ui.wxf from the resource
+        // folder instead of its own: this is its own one (JDK 24 and 25, with --win-dir-chooser and --win-shortcut-prompt)
+        // plus the two pictures. Check it when jpackage changes.
+        def bitmaps = installerBitmapDir.get().asFile
+        def resources = new File(work, 'resources')
+        resources.mkdirs()
+        new File(resources, 'ui.wxf').text = '''<?xml version="1.0" ?>
+<Wix xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util" xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR"></Property>
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.JpLicenseRtf)"></WixVariable>
+    <WixVariable Id="WixUIBannerBmp" Value="BANNER"></WixVariable>
+    <WixVariable Id="WixUIDialogBmp" Value="DIALOG"></WixVariable>
+    <?foreach WIXUIARCH in X86;X64;A64?>
+    <UI Id="JpUIInternal_$(WIXUIARCH)">
+      <ui:WixUI Id="WixUI_InstallDir" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"></ui:WixUI>
+    </UI>
+    <?endforeach?>
+    <UI Id="JpUI">
+      <ui:WixUI Id="JpUIInternal" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"></ui:WixUI>
+    </UI>
+    <UI Id="JpUIInternal">
+      <DialogRef Id="InstallDirNotEmptyDlg"></DialogRef>
+      <Publish Dialog="ShortcutPromptDlg" Control="Back" Event="NewDialog" Value="InstallDirDlg" Condition="1"></Publish>
+      <Publish Dialog="ShortcutPromptDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Condition="1"></Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="ShortcutPromptDlg" Order="6" Condition="NOT Installed"></Publish>
+    </UI>
+  </Fragment>
+</Wix>
+'''.replace('BANNER', new File(bitmaps, 'banner.bmp').absolutePath)
+                .replace('DIALOG', new File(bitmaps, 'dialog.bmp').absolutePath)
         def args = [jpackage.absolutePath,
                     '--type', 'msi',
-                    '--name', 'PDFixit',
+                    '--name', 'Ardenner',
                     '--app-version', appVersion,
                     '--vendor', 'BWeng20',
-                    '--description', 'PDFixit - PDF Workbench',
+                    '--description', 'Ardenner - PDFs & E-Invoices',
                     '--icon', iconFile.absolutePath,
                     '--license-file', licenseFile.absolutePath,
                     '--input', new File(work, 'input').absolutePath,
                     '--main-jar', jarName.get(),
-                    '--main-class', 'com.bw.pdfixit.Main',
+                    '--main-class', 'com.bw.ardenner.ArdennerLauncher',
                     '--runtime-image', jreDir.get().asFile.absolutePath,
                     '--dest', distDir.get().asFile.absolutePath,
                     '--temp', new File(work, 'temp').absolutePath,
-                    '--add-launcher', "PDFixit-cli=${cli.absolutePath}",
+                    '--resource-dir', resources.absolutePath,
+                    '--add-launcher', "Ardenner-cli=${cli.absolutePath}",
+                    '--add-launcher', "Ardenner-Invoices=${invoices.absolutePath}",
+                    '--file-associations', pdf.absolutePath,
                     '--win-dir-chooser',
-                    '--win-menu', '--win-menu-group', 'PDFixit',
+                    '--win-menu', '--win-menu-group', 'Ardenner',
                     '--win-shortcut', '--win-shortcut-prompt',
                     '--win-upgrade-uuid', msiUpgradeUuid]
         if (perUser)
             args << '--win-per-user-install'
-        new File(work, 'temp').deleteDir()
+        deleteJpackageTemp(new File(work, 'temp'))
         logger.lifecycle('jpackage {}', args.drop(1).join(' '))
         def proc = new ProcessBuilder(args.collect { it.toString() }).redirectErrorStream(true).start()
         proc.inputStream.eachLine { logger.lifecycle(it) }
         if (proc.waitFor() != 0)
             throw new GradleException('jpackage failed. Is WiX installed (command "wix" on the PATH)?')
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Linux package (deb) built by jpackage. jpackage builds packages only for the system it runs on, so this runs on
+// Linux only; it needs fakeroot and dpkg-deb. The package installs to /opt/ardenner, with menu entries for Ardenner and
+// Ardenner Invoice Manager, and offers Ardenner for PDF files. jpackage is the one of the JDK that runs Gradle (JDK 25), as the
+// runtime is. The jars are the same as in the MSI (msiInput).
+// ---------------------------------------------------------------------------------------------------------------
+
+// The icon of the menu entries: the logo, the icon of the program windows, as PNG.
+def linuxIconDir = layout.buildDirectory.dir('deb/icon')
+
+tasks.register('linuxIcon', SvgToImage) {
+    group = 'distribution'
+    description = 'Converts the program icon to PNG for the Linux package.'
+    svgFiles.from('doc/Ardenner.svg')
+    format = 'png'
+    width = 256
+    outputDir = linuxIconDir
+}
+
+tasks.register('deb') {
+    group = 'distribution'
+    description = 'Creates the Linux package (deb) with jpackage.'
+    dependsOn msiInput, jlink, linuxIcon
+    // Every package is checked, as the MSI.
+    finalizedBy 'checkHandOver'
+    def distDir = layout.buildDirectory.dir('distributions')
+    def workDir = layout.buildDirectory.dir('deb')
+    def jreDir = layout.buildDirectory.dir('jre')
+    def jarName = jar.archiveFileName
+    def jdkHome = System.getProperty('java.home')
+    def appVersion = project.version.toString().tokenize('.').with { (it + ['0', '0', '0']).take(3).join('.') }
+    def licenseFile = file('LICENSE')
+    doLast {
+        if (windows)
+            throw new GradleException('The deb package can only be built on Linux.')
+        def jpackage = new File(jdkHome, 'bin/jpackage')
+        if (!jpackage.exists())
+            throw new GradleException("jpackage not found: ${jpackage}")
+        def work = workDir.get().asFile
+        def icon = new File(linuxIconDir.get().asFile, 'Ardenner.png')
+        // As in the MSI: the command line starts Main directly and has no menu entry, the Invoice Manager has its own.
+        def cli = new File(work, 'cli-launcher.properties')
+        cli.text = 'main-class=com.bw.ardenner.Main\nlinux-shortcut=false\n'
+        def invoices = new File(work, 'invoices-launcher.properties')
+        invoices.text = "main-class=com.bw.ardenner.invoicemanager.InvoiceManagerLauncher\nlinux-shortcut=true\nicon=${icon.absolutePath}\n"
+        def pdf = new File(work, 'pdf-association.properties')
+        pdf.text = 'extension=pdf\nmime-type=application/pdf\ndescription=PDF\n'
+        // The menu entries. jpackage's own ones give Ardenner no %F, so a file manager wouldn't pass the PDF.
+        def resources = new File(work, 'resources')
+        resources.mkdirs()
+        new File(resources, 'Ardenner.desktop').text = '''[Desktop Entry]
+Name=Ardenner Toolbox
+Comment=PDFs & E-Invoices
+Comment[de]=PDFs & E-Rechnungen
+Exec=/opt/ardenner/bin/Ardenner %F
+Icon=/opt/ardenner/lib/Ardenner.png
+Terminal=false
+Type=Application
+Categories=Office
+MimeType=application/pdf
+'''
+        new File(resources, 'Ardenner-Invoices.desktop').text = '''[Desktop Entry]
+Name=Ardenner Invoice Manager
+Name[de]=Ardenner Rechnungsmanager
+Comment=Invoices, letters and contacts of businesses
+Comment[de]=Rechnungen, Briefe und Kontakte von Firmen
+Exec=/opt/ardenner/bin/Ardenner-Invoices
+Icon=/opt/ardenner/lib/Ardenner-Invoices.png
+Terminal=false
+Type=Application
+Categories=Office
+'''
+        // Installing and removing the menu entries. jpackage's own scripts fail on a system without a desktop menu
+        // (e.g. a server, where the command line is used), so the whole package can't be installed or removed there.
+        def desktopFiles = ['ardenner-Ardenner.desktop', 'ardenner-Ardenner-Invoices.desktop']
+        def mimeFile = 'ardenner-Ardenner-MimeInfo.xml'
+        def script = { String when, String command ->
+            "#!/bin/sh\nset -e\ncase \"\$1\" in\n    ${when})\n" +
+                    (desktopFiles.collect { "        xdg-desktop-menu ${command} /opt/ardenner/lib/${it} || true\n" } +
+                            "        xdg-mime ${command} /opt/ardenner/lib/${mimeFile} || true\n").join('') +
+                    "        ;;\nesac\nexit 0\n"
+        }
+        // jpackage's control file with the maintainer: jpackage would take the vendor as the name. The upper-case
+        // words are filled in by jpackage.
+        new File(resources, 'control').text = '''Package: APPLICATION_PACKAGE
+Version: APPLICATION_VERSION_WITH_RELEASE
+Section: APPLICATION_SECTION
+Maintainer: Bernd Wengenroth <bernd.wengenroth@gmail.com>
+Priority: optional
+Architecture: APPLICATION_ARCH
+Provides: APPLICATION_PACKAGE
+Description: APPLICATION_DESCRIPTION
+Depends: PACKAGE_DEFAULT_DEPENDENCIES PACKAGE_CUSTOM_DEPENDENCIES
+Installed-Size: APPLICATION_INSTALLED_SIZE
+'''
+        // Who holds which rights, in the format of Debian. jpackage's own puts all files under the license of
+        // Ardenner, also the Java runtime (GPL) and the libraries. Later paragraphs override earlier ones.
+        def licenseText = licenseFile.readLines().collect { it.trim() ? ' ' + it : ' .' }.join('\n')
+        new File(resources, 'copyright').text = """Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Ardenner
+Source: https://github.com/BWeng20/Ardenner
+
+Files: *
+Copyright: Bernd Wengenroth, dedicated to the public domain
+License: Unlicense
+${licenseText}
+
+Files: lib/app/*
+Copyright: The authors of each library
+License: various
+ The libraries and their licenses are listed in /opt/ardenner/lib/app/THIRD-PARTY-LICENSES.txt.
+
+Files: lib/app/${jarName.get()} lib/app/*.cfg lib/app/*.html
+Copyright: Bernd Wengenroth, dedicated to the public domain
+License: Unlicense
+
+Files: bin/* lib/libapplauncher.so
+Copyright: Oracle and/or its affiliates
+License: GPL-2.0 with Classpath exception
+ The launchers, made by jpackage of ${javaRuntime.name}. The license text is
+ /opt/ardenner/lib/runtime/legal/java.base/LICENSE.
+ Source code: ${javaRuntime.source}
+
+Files: lib/runtime/*
+Copyright: Oracle and/or its affiliates, and the authors named in /opt/ardenner/lib/runtime/legal
+License: GPL-2.0 with Classpath exception
+ Made by jlink from ${javaRuntime.name}. The license texts and the notices of its
+ parts are in /opt/ardenner/lib/runtime/legal.
+ Source code: ${javaRuntime.source}
+"""
+        new File(resources, 'postinst').text = script('configure', 'install')
+        new File(resources, 'prerm').text = script('remove|upgrade|deconfigure', 'uninstall')
+        def args = [jpackage.absolutePath,
+                    '--type', 'deb',
+                    '--name', 'Ardenner',
+                    '--linux-package-name', 'ardenner',
+                    '--app-version', appVersion,
+                    '--vendor', 'BWeng20',
+                    '--description', 'Ardenner - PDFs & E-Invoices',
+                    '--icon', icon.absolutePath,
+                    '--license-file', licenseFile.absolutePath,
+                    '--input', msiInputDir.get().asFile.absolutePath,
+                    '--main-jar', jarName.get(),
+                    '--main-class', 'com.bw.ardenner.ArdennerLauncher',
+                    '--runtime-image', jreDir.get().asFile.absolutePath,
+                    '--dest', distDir.get().asFile.absolutePath,
+                    '--temp', new File(work, 'temp').absolutePath,
+                    '--resource-dir', resources.absolutePath,
+                    '--add-launcher', "Ardenner-cli=${cli.absolutePath}",
+                    '--add-launcher', "Ardenner-Invoices=${invoices.absolutePath}",
+                    '--file-associations', pdf.absolutePath,
+                    '--linux-shortcut',
+                    '--linux-menu-group', 'Office',
+                    '--linux-app-category', 'office']
+        deleteJpackageTemp(new File(work, 'temp'))
+        logger.lifecycle('jpackage {}', args.drop(1).join(' '))
+        def proc = new ProcessBuilder(args.collect { it.toString() }).redirectErrorStream(true).start()
+        proc.inputStream.eachLine { logger.lifecycle(it) }
+        if (proc.waitFor() != 0)
+            throw new GradleException('jpackage failed. Are fakeroot and dpkg-deb installed?')
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Portable archive: the app image of jpackage (the launchers, the jars and the Java runtime, as the installers install
+// them) without an installer, to unpack and start. A zip on Windows, a tar.gz on Linux.
+// ---------------------------------------------------------------------------------------------------------------
+
+def appImageDir = layout.buildDirectory.dir('app-image')
+
+tasks.register('appImage') {
+    group = 'distribution'
+    description = 'Creates the app image (launchers, jars and Java runtime) with jpackage.'
+    dependsOn msiInput, jlink, linuxIcon
+    def jreDir = layout.buildDirectory.dir('jre')
+    def jarName = jar.archiveFileName
+    def appVersion = project.version.toString().tokenize('.').with { (it + ['0', '0', '0']).take(3).join('.') }
+    def iconWindows = file('src/installer/icon.ico')
+    doLast {
+        def dest = appImageDir.get().asFile
+        deleteJpackageTemp(dest)
+        dest.mkdirs()
+        def work = layout.buildDirectory.dir('app-image-launchers').get().asFile
+        work.mkdirs()
+        // As in the installers: the command line starts Main directly (on Windows with a console).
+        def cli = new File(work, 'cli-launcher.properties')
+        cli.text = 'main-class=com.bw.ardenner.Main\n' + (windows ? 'win-console=true\n' : '')
+        def invoices = new File(work, 'invoices-launcher.properties')
+        invoices.text = 'main-class=com.bw.ardenner.invoicemanager.InvoiceManagerLauncher\n'
+        def icon = windows ? iconWindows : new File(linuxIconDir.get().asFile, 'Ardenner.png')
+        def args = [new File(System.getProperty('java.home'), 'bin/jpackage' + (windows ? '.exe' : '')).absolutePath,
+                    '--type', 'app-image',
+                    '--name', 'Ardenner',
+                    '--app-version', appVersion,
+                    '--vendor', 'BWeng20',
+                    '--description', 'Ardenner - PDFs & E-Invoices',
+                    '--icon', icon.absolutePath,
+                    '--input', msiInputDir.get().asFile.absolutePath,
+                    '--main-jar', jarName.get(),
+                    '--main-class', 'com.bw.ardenner.ArdennerLauncher',
+                    '--runtime-image', jreDir.get().asFile.absolutePath,
+                    '--dest', dest.absolutePath,
+                    '--add-launcher', "Ardenner-cli=${cli.absolutePath}",
+                    '--add-launcher', "Ardenner-Invoices=${invoices.absolutePath}"]
+        logger.lifecycle('jpackage {}', args.drop(1).join(' '))
+        def proc = new ProcessBuilder(args.collect { it.toString() }).redirectErrorStream(true).start()
+        proc.inputStream.eachLine { logger.lifecycle(it) }
+        if (proc.waitFor() != 0)
+            throw new GradleException('jpackage failed.')
+    }
+}
+
+tasks.register('distPortable', windows ? Zip : Tar) {
+    group = 'distribution'
+    description = 'Packs the app image and the license into an archive to use without installing.'
+    dependsOn 'appImage'
+    from(appImageDir)
+    from('LICENSE') {
+        into 'Ardenner'
+    }
+    if (!windows) {
+        compression = Compression.GZIP
+        // Gradle gives every file of an archive the same permissions: the launchers and the programs of the runtime
+        // must stay executable.
+        def image = appImageDir.get().asFile.toPath()
+        eachFile { details ->
+            if (details.file.toPath().startsWith(image) && details.file.canExecute())
+                details.permissions { unix('rwxr-xr-x') }
+        }
+    }
+    archiveFileName = "Ardenner-${project.version}-" + (windows ? 'windows.zip' : 'linux.tar.gz')
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+}
+
+// A second start that only hands its files to the Ardenner that runs must stay small: it may load the launcher and
+// InstanceLink, nothing of a library, no AWT or preferences (see HandOverCheck in the tests). Checks the classpath of
+// the build and, if msi has built it, the app image with its own runtime. Run by hand, and after msi.
+tasks.register('checkHandOver', JavaExec) {
+    group = 'verification'
+    description = 'Checks what a start that hands over to a running Ardenner loads.'
+    dependsOn 'classes', 'testClasses'
+    // After a failed msi or deb the app image is old or missing.
+    onlyIf { ['msi', 'deb'].every { tasks.named(it).get().state.failure == null } }
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.bw.ardenner.HandOverCheck'
+    def work = layout.buildDirectory.dir('handover-check')
+    // The app image that msi or deb leaves in its temp folder. Where in it differs between the versions of jpackage:
+    // the folder with the runtime (and app, the jars).
+    def temp = layout.buildDirectory.dir(windows ? 'msi/temp' : 'deb/temp')
+    def program = sourceSets.main.runtimeClasspath
+    def testClasses = sourceSets.test.output.classesDirs
+    doFirst {
+        def release = fileTree(temp) { include '**/runtime/release' }.files.find()
+        def image = release == null ? temp.get().asFile : release.parentFile.parentFile
+        args = [work.get().asFile.absolutePath, testClasses.asPath, program.asPath, image.absolutePath]
+    }
+}
+
+// Breaks invoices in many ways and checks them in German and in English: the check must not crash and must find the same
+// in both languages. Not a part of check, as it takes about a minute: run it by hand after changes of the check, its
+// texts or the version of Mustang. The program that does it needs the classes of Ardenner, so buildSrc can't compile it.
+sourceSets {
+    invoiceCheck {
+        java.srcDirs = ['buildSrc/src/invoiceCheck/java']
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('checkBrokenInvoices', CheckBrokenInvoices) {
+    group = 'verification'
+    description = 'Breaks invoices on purpose and compares the results of the check in German and English.'
+    classpath.from(sourceSets.invoiceCheck.runtimeClasspath)
+    invoices.from('src/test/resources/factur-x-minimum.xml')
+    limit = 0
+    outputDir = layout.buildDirectory.dir('broken-invoices')
+    // Under load, tests with a time limit fail.
+    mustRunAfter 'test'
+}
+
+// Writes the code lists of EN 16931 (countries, currencies, units, ...) from the Excel file of the European Commission:
+// gradlew updateCodeLists --file=<file>. Run by hand when there is a new version, see MAINTENANCE.adoc.
+tasks.register('updateCodeLists', UpdateCodeLists) {
+    group = 'maintenance'
+    description = 'Writes the code lists of EN 16931 from the Excel file of the European Commission.'
+    codeLists = layout.projectDirectory.file('src/main/resources/invoice-code-lists.properties')
+    mentions.from('src/main/java/com/bw/ardenner/AboutInfo.java', 'README.adoc', 'README.de.adoc')
 }

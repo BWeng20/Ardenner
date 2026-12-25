@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+    <!-- Card "Mail Merge": a table of data, an arrow, and a stack of pages made from it. -->
+    <rect x="2" y="15" width="14" height="20" rx="1" fill="#FFFFFF" stroke="#6B7785" stroke-width="1.6"/>
+    <rect x="2.8" y="15.8" width="12.4" height="5" fill="#CFE3F7"/>
+    <path fill="none" stroke="#6B7785" stroke-width="1.2" d="M2,21 H16 M2,28 H16 M8,15 V35"/>
+    <path fill="none" stroke="#2E9C94" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          d="M18,25 H23 M20.5,22.5 L23,25 L20.5,27.5"/>
+    <path fill="#E4E9EF" stroke="#6B7785" stroke-width="1.6" stroke-linejoin="round" d="M31,4 H45 V34 H31 Z"/>
+    <path fill="#F2F4F7" stroke="#6B7785" stroke-width="1.6" stroke-linejoin="round" d="M28,8 H42 V38 H28 Z"/>
+    <path fill="#FFFFFF" stroke="#6B7785" stroke-width="2" stroke-linejoin="round" d="M25,12 H34 L39,17 V42 H25 Z"/>
+    <path fill="#E4E9EF" stroke="#6B7785" stroke-width="2" stroke-linejoin="round" d="M34,12 V17 H39"/>
+    <rect x="28" y="21" width="8" height="2" rx="1" fill="#4A7FC1"/>
+    <rect x="28" y="27" width="8" height="2" rx="1" fill="#9AA6B4"/>
+    <rect x="28" y="32" width="6" height="2" rx="1" fill="#9AA6B4"/>
+</svg>

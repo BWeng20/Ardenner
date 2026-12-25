@@ -1,0 +1,11 @@
+{
+  "blankFileName": "blank.pdf",
+  "recentKey": "recent-template-",
+  "sampleItems": true,
+  "blankLayout": "blank.json",
+  "layouts": [
+    {"id": "A", "form": "A", "file": "din5008-a.json"},
+    {"id": "B", "form": "B", "file": "din5008-b.json"},
+    {"id": "modern", "file": "modern.json"}
+  ]
+}

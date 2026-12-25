@@ -1,1 +1,12 @@
-rootProject.name = 'PDFixit'
+plugins {
+    // Where Gradle downloads the JDK of gradle/gradle-daemon-jvm.properties if the machine has none.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'Ardenner'
+
+// The interface of the sources of a mail merge: the program and its plugins are built against it.
+include 'mailmerge-api'
+// The plugins that come with the program, see gradle/mailmerge-plugin.gradle. Each is a project in plugins/.
+include 'mailmerge-xlsx'
+project(':mailmerge-xlsx').projectDir = file('plugins/xlsx')

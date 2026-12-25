@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of the round button that chooses a file (RoundSvgButton): an open folder.
+         The color is the foreground color of the button. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+          d="M6.36,16.9 V8.5 Q6.36,7.7 7.16,7.7 H9.96 L11.16,8.9 H15.16 Q15.96,8.9 15.96,9.7 V10.9"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+          d="M6.36,16.9 L8.2,11.7 Q8.44,10.9 9.24,10.9 H17.24 Q18.04,10.9 17.8,11.7 L16.12,16.34 Q15.88,16.9 15.24,16.9 Z"/>
+</svg>

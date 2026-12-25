@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+    <!-- Stands in for the payment code of a received invoice when there is none (ReceivedPreview). The color is the
+         disabled text color of the theme. -->
+    <rect x="5" y="5" width="90" height="90" rx="6" ry="6" fill="none" stroke="currentColor" stroke-width="6"/>
+    <text x="50" y="58" text-anchor="middle" font-family="Roboto" font-weight="bold" font-size="40"
+          fill="currentColor" stroke="none">QR</text>
+    <text x="50" y="78" text-anchor="middle" font-family="Roboto" font-size="14"
+          fill="currentColor" stroke="none">Code</text>
+</svg>

@@ -1,154 +1,73 @@
-= PDFixit
+= Ardenner – PDFs & E-Invoices
+:toc: macro
+:toclevels: 2
+:toc-title: Contents
 
 Apache PDFBox based tool to modify PDFs without paying any money.
 
-ifdef::backend-pdf[(Deutsche Version: link:manual_de.pdf[manual_de.pdf])]
-ifndef::backend-pdf[(Deutsche Version: link:README.de.adoc[README.de.adoc])]
+(Deutsche Version: link:README.de.adoc[README.de.adoc])
 
-This project began when I needed to protect a scanned PDF for an email, but the HP Scanner software couldn’t handle it. My old Brother scanner had this feature - plus other useful tools - and (by the way) worked without requiring any registration. +
-Rather than paying for Adobe or other commercial solutions, I turned to the PDFBox documentation.  +
-I had used PDFBox in previous commercial projects, though I’d never dealt with PDF protection before.
+Project page with downloads and questions: https://github.com/BWeng20/Ardenner[github.com/BWeng20/Ardenner]
 
+A detailed guide can be found in link:doc/manual.adoc[manual.adoc]
+
+image:doc/Screenshot Release4.0.png[Screenshot]
+
+This project began when I needed to protect a scanned PDF for an email. So I turned to the PDFBox documentation. +
 Thirty minutes later, the first version was up and running, and I sent the email. +
-The following days were spent adding fancy features to the UI and the build system - just for fun.
 
-<<<
+As a self-employed person I also have to receive and send e-invoices, so the tool got an e-invoice generator and manager.
+
+The name of the project is a homage to the old horse breed of the Ardennes, which already pulled the wagons of the Romans.
+
+I guess only Germans get the joke, so let me explain: +
+in German, _'FeRD'_ sounds a lot like _'Pferd'_ (with a P), which means horse. There's no proof, but I suspect the people behind _'Mustang'_ had the same thought. +
+That makes _'ZUGFeRD'_ sound like _'Zugpferd'_, meaning _'draft horse'_.
+
+
+toc::[]
 
 == Features
 
-image:doc/Screenshot Release3.0.png[Screenshot]
+Ardenner has two parts: a tool for any PDF, and everything for e-invoices. The link:doc/manual.adoc[manual] describes all functions in detail. In the program, the manual can be opened from the _Help_ menu.
 
-=== Load a PDF
-Easily import PDF documents for editing
+=== PDF Tools
 
-=== Merge Multiple PDFs
-Add additional PDFs and either mix pages or append them sequentially.
+* *Open, merge and split:* several PDFs, each in its own window; append documents or mix their pages; split a document into several files.
+* *Pages:* remove, reorder and rotate pages.
+* *Protection:* remove or change passwords, set owner and user passwords and the permissions.
+* *Redaction:* removes text and areas for good, not just covers them.
+* *QR codes:* finds QR codes on the pages and checks payment codes ("GiroCode") against the invoice.
+* *Images:* shows and exports the embedded images, or turns a page into one image.
+* *PDF standards:* checks, converts to and repairs PDF/A and other standards.
+* *Fonts:* replaces fonts, embeds missing ones, merges duplicates; own TrueType fonts can be added.
+* *Signing* with a certificate and checking existing signatures.
+* *Command line* for scripts and CI pipelines.
 
-=== Set Owner and User Passwords
-You can simply set a user password to restrict who can view the document. +
-Or you can set an owner password and control specific permissions. +
-Or you can do both.
+=== E-Invoices
 
-=== Enable/Disable Compression
-Toggle compression to optimize file size.
+Hybrid e-invoices after ZUGFeRD / Factur-X are PDFs that carry the invoice data as an attached XML file.
 
-=== Set Permissions
-Permissions only take effect when an owner password is set. +
-The UI automatically disables permission checkboxes unless the password is provided.
+__In the *Toolbox*, tab "E-Invoice"__:
 
-=== Remove &amp; Rearrange Pages
-Delete pages or change their order.
+* Shows an overview of the embedded invoice and an EPC *QR code* (aka GiroCode) computed from it for the banking app.
+* Every value of the invoice is shown with its business term of EN 16931.
 
-=== Rotate Pages
-Rotate pages by 90°, 180° or 270°.
+__In the *Ardenner Invoice Manager*:__
 
-=== Preview PDF
-For you convenience the document is shown using PDFBox’s rendering engine (rending runs in background).
+* Creates an invoice in every profile, from _Minimum_ to _XRechnung_, with hints from EN 16931. +
+The program offers every profile. _Note, however, that not every profile is a valid e-invoice in every country_.
 
-=== Export Embedded Images
+* Generates a PDF on your letterhead, or attaches the invoice to an existing PDF.
+* *Templates:* your letterhead PDF with an editable layout. Values from the e-invoice, labels, logo and signature, generates a payment QR code, fold marks, any paper size.
+* Shows received invoices with a payment code, also XML files such as XRechnung (CII and UBL) and plain PDFs.
+* *Letters* after DIN 5008 on your letter templates.
+* *Ardenner Invoice Manager* manages the invoices, letters, contacts, payments and reminders of a business in one folder and summarizes them.
 
-Display and export embedded images. +
-Some PDF tools seems to split images into fragments - this tool can provide a merged version for you.
 
-=== Convert Page to a single Image
+=== General
 
-This effectively removes any hidden objects if you e.g. tried to redact documents but hidden text- or image-objects are still in the document. +
-
-<<<
-
-=== Redact Text and Areas
-
-Permanently removes text or rectangular areas. +
-In the UI, open the redaction dialog of a page, mark areas with the mouse or search for text. The help button of the dialog explains the details.
-
-How it works: affected pages are rendered to an image, the areas are painted (black by default) and the page is replaced by that image. So the redacted content (and any other text on that page) is really gone and not just covered. Pages without redacted areas are not changed.
-
-On redacted pages, text can't be selected or searched anymore, and annotations (links, comments, form fields) are dropped.
-
-[IMPORTANT%unbreakable]
-====
-Redaction only cleans the *content of the pages*. The following is *not* removed, check it yourself before you share a redacted document:
-
-* Bookmarks (outline), document information (title, author, ...) and XMP metadata.
-* Attached files. An e-invoice is detected: the program asks what to do.
-* Values of form fields, they are stored outside the pages.
-
-Text search only finds real text, not text inside images (e.g. scanned pages). Mark such areas by hand.
-====
-
-<<<
-
-=== E-Invoices (ZUGFeRD / Factur-X)
-Reads, creates and edits e-invoices: a PDF that carries the invoice data as an attached XML file. For invoices that consist of an XML file only (XRechnung), please use an XML tool.
-
-* The menu *Invoice* shows the invoice data, checks the document, saves the attached XML, attaches an XML file or removes the invoice.
-* *Invoice > Create Invoice…* (or *Edit Invoice…* if the document already has one) opens an editor for number, dates, seller, buyer, payment and items. The totals are calculated while you type. Missing data is listed before the invoice is attached. Data of an existing invoice that has no field in the form is kept; the tab *All fields* shows and changes it.
-* Seller and buyer can be chosen from presets, managed with *Manage…* in the editor or with *Invoice > Invoice Parties…*. A buyer can have default payment terms and days until due.
-* An e-invoice needs the PDF standard PDF/A-3. Attaching an invoice converts the document, if necessary. Not every document can be converted; then the invoice is not attached and the document stays unchanged. Details: <<pdf-standards,PDF Standards>>.
-* Merging keeps the invoice (if both documents have one, the one of the first document). Splitting keeps it in the first part only.
-* Redaction doesn't touch the invoice data, so confidential data may remain in it. The program asks what to do.
-* A document with an invoice must not be encrypted, otherwise it is no valid e-invoice any more.
-
-<<<
-
-[[pdf-standards]]
-=== PDF Standards
-Many offices and authorities require PDFs that stay readable for many years (archiving), or that are suitable for printing or for people with disabilities. Such requirements are met by _PDF standards_, see the table in the <<appendix-pdf-standards,Appendix: PDF Standards>>. A PDF tells which standard it follows, the program shows it beside the page count.
-
-* *Changing the standard:* The button *PDF Standard...* opens a dialog with the available standards. For each one it shows in plain words what will be changed and, marked with a warning icon, what will be lost or can't be fixed. Nothing is changed before you confirm.
-* *Not every document can be converted.* The program repairs what can be repaired automatically, but some documents can't be brought to a standard. The check result tells what is missing.
-* *Keeping the standard:* A document that follows a standard is protected from changes that would break it. Functions like passwords, splitting or adding documents that don't follow the standard are disabled then. If a loaded document has problems that a repair can fix, the program asks before it changes anything.
-* *Invoices:* Attaching an invoice needs PDF/A-3. If the document has another standard, the program asks whether it may switch it.
-* *Compression:* PDF/A-1 forbids compression. The program switches the option *Compression* off then and tells you.
-* *Removing the standard:* If you set "**none**" the document is an ordinary PDF afterwards. An e-invoice is no valid e-invoice anymore.
-
-=== Fonts
-The menu *Fonts* lists the fonts of the document.
-
-* *Replace:* A selected font can be replaced by one of the bundled fonts, the best match is proposed. The text keeps its characters, but uses the new font.
-* *Missing fonts:* Fonts that are not embedded in the document are embedded when a PDF standard requires it. A similar bundled font is used (e.g. Arimo for Arial). Fonts without a metric compatible substitute (e.g. Calibri) look slightly different afterwards. Symbol fonts (Symbol, Wingdings, ...), unusual fonts and characters the substitute doesn't have (e.g. Chinese) can't be replaced; the program reports them and leaves the document unchanged.
-* *Own fonts:* *Fonts > Manage Fonts...* imports TrueType font files (`.ttf`), which can then be used like the bundled ones. Fonts with PostScript outlines (OpenType/CFF), font collections (`.ttc`) and fonts that forbid embedding can't be used. A font that lacks characters of the text is refused with a list of the missing characters.
-* *Merge Duplicates:* Fonts that exist more than once in the document, e.g. one copy per page, are merged to make the file smaller. Fonts that differ in a way that would change the text are not merged.
-* The bundled fonts Arimo, Tinos and Cousine are licensed under the Apache License 2.0.
-
-=== Remember Passwords
-
-[%unbreakable]
---
-The option *Remember Passwords* stores the owner, user and signature passwords in the user preferences. +
-*Note:* The passwords are stored *unencrypted* (on Windows in the registry, on Linux/macOS in a file in your home directory). Every program running under your account can read them. Don't use this option on shared computers.
---
-
-[%unbreakable]
-=== Load Protected PDFs
-
-Allows you to remove or change existing passwords. +
-If the current entered owner password does not match the original password of the loaded PDF, the UI will prompt you to
-enter the correct one. +
-This password input is masked and will not be shown in the UI afterward.
-
-=== Write to File
-
-Saves your modified PDF.
-
-=== Split into Multiple Documents
-
-Export the PDF into separate documents.
-
-=== Language of the User Interface
-
-The menu _Options > Language_ sets the language of the user interface: the system default or one of the bundled languages (currently English and German). +
-After a change the program asks whether to restart right away. A restart carries a loaded document, including its unwritten changes, over to the new window.
-
-=== Switch "Look-And-Feels"
-
-Toggle between FlatLaf Dark/Light themes or system defaults. +
-The setting is stored in user-preferences.
-
-=== Sign the File with a Certificate
-
-Sign the file using a certificate. +
-A `.p12` file with an X.509 certificate is required.
+User interface in English and German, light and dark themes.
 
 == TODOs
 
@@ -156,359 +75,74 @@ E-mail me if I missed important features.
 
 == Supported Operating Systems
 
-Distributions are currently only created for *MS Windows*.
+Installers are created for *MS Windows* (MSI, `gradlew msi`) and for *Linux* with Debian packages, e.g. Debian or Ubuntu (deb, `./gradlew deb`). Each one brings its own Java runtime.
 
-The OS-dependent components are only the starter executable and the bundled JRE, designed to make it eeeeasy for Windows users.
+JDK 25 (Eclipse Temurin) is used.
 
-The included JAR files in the `lib` folder should run on *any operating system with Java installed*.
+The OS-dependent components are only the starters and the bundled Java runtime. The included JAR files in the `lib` folder run on *any operating system with Java installed*.
 
-For example, on *Linux* or *macOS*, you can run the application using the following command:
+=== Linux
+The deb package is built on Linux and needs `fakeroot` and `dpkg-deb`. Install it with:
 
 [source%unbreakable,console]
 ----
-java -cp "$(printf %s: lib/*.jar)" com.bw.pdfixit.Main
+sudo apt install ./ardenner_4.0.0_amd64.deb
 ----
 
-This command simply adds all JARs in the lib folder to the classpath.
-The main class is `com.bw.pdfixit.Main`.
-Calling it without any arguments will launch the *Graphical User Interface (GUI)*. +
-Calling it with only file names (no options) opens these files in the GUI, e.g. `PDFixit.exe a.pdf b.pdf` loads `a.pdf` and appends `b.pdf`.
+It installs to `/opt/ardenner`, with the programs `/opt/ardenner/bin/Ardenner`, `Ardenner-Invoices` and `Ardenner-cli` (the command line). On a desktop, Ardenner and Ardenner Invoice Manager appear in the menu under _Office_, and Ardenner is offered for PDF files. Systems without a desktop menu (e.g. a server) get the programs only.
+
+For use *without installing*, take `Ardenner-4.0-linux.tar.gz`. It needs no administrator rights and also runs on Linux systems without Debian packages, but it adds no menu entries and no "Open with" for PDF files.
+
+=== Windows
+
+For use *without installing*, take `Ardenner-4.0-windows.zip`. It needs no administrator rights, but it adds no menu entries and no "Open with" for PDF files.
+
+For all functions the app needs Windows 10 version 1803 or newer. This only affects the communication between the parts of the program. +
+If you have an older Windows, please run only one window of the tool at a time.
+
+=== macOS
+
+On *macOS* you need an installed Java runtime. With it you start the applications.
+
+This starts the Toolbox:
+[source%unbreakable,console]
+----
+java -cp "$(printf %s: lib/*.jar)" com.bw.ardenner.ArdennerLauncher
+----
+This starts Ardenner Invoice Manager:
+[source%unbreakable,console]
+----
+java -cp "$(printf %s: lib/*.jar)" com.bw.ardenner.invoicemanager.InvoiceManagerLauncher
+----
+
+If Ardenner runs already (a Toolbox window or the Invoice Manager), the files open in a new window, but no second program starts; a start without files brings the last active Toolbox window to the front. The same holds for the Invoice Manager.
 
 [[cli]]
-== Command Line Interface (CLI)
+== Command Line
 
-In case you need to call the tool from a *CI/CD Pipeline* or script,
-you can use the CLI. +
-I assume you have a basic understanding of command-line operations.
+For scripts and CI pipelines, `Ardenner-cli` runs the functions without a window, e.g. `Ardenner-cli -h` lists the options. With the jars alone, start `java -cp "$(printf %s: lib/*.jar)" com.bw.ardenner.Main -h`. The link:doc/manual.adoc[manual] describes all options and exit codes.
 
-*Prerequisites:*
-
-* The current directory of your shell (e.g. Bash) is in the distribution root directory.
-* You have a *Java Runtime Environment (JRE)* installed - _see below for *headless* environments_.
-
-To show the usage information of the CLI, use:
-
-[source%unbreakable,console]
-----
-java -cp "$(printf %s: lib/*.jar)" com.bw.pdfixit.Main -h
-----
-
-Add `--debug` to see debug output and stack traces. It also works together with file names to start the UI in debug mode (for the UI or the exe you can also set the system property `pdfixit.debug=true`).
-
-<<<
-
-== Command Line Options
-
-The options of the command line, by task. How to start the tool from the command line is explained in <<cli,Command Line Interface (CLI)>>. Options with a value are written like `--option <value>`; file names with spaces and passwords with special characters must be put in quotation marks. Every option has a short form, which can be used instead (e.g. `-s` for `--split`).
-
-*Files:* All given PDF files are loaded; the first one is the base and the others are appended to it (see `--merge` for another way). The result is written to the file given by `--out`. Without `--out` and without further options, the files are opened in the window instead.
-
-[cols="2,2,5"]
-|===
-|Option |Short |Meaning
-
-3+^|*Files and pages*
-
-|`--out <file>`
-|`-out`
-|The file to write the result to.
-
-|`--merge <start>-<amount>-<skip>`
-|`-m`
-|Mixes the pages of further files into the first one instead of appending them. `5-2-3` starts before page 5 of the first file, inserts 2 pages of the next file, skips 3 pages, inserts the next 2, and so on until all pages are added.
-
-|`--split <pages per file>`
-|`-s`
-|Splits the result into several files with the given number of pages. The names are extended by a number.
-
-3+^|*Passwords and permissions*
-
-|`--originalpassword <password>`
-|`-pw`
-|The password to open the given file, if it is protected.
-
-|`--userpassword <password>`
-|`-upw`
-|User password of the result: needed to open it.
-
-|`--ownerpassword <password>`
-|`-opw`
-|Owner password of the result: needed to change the permissions. The permissions below only take effect if it is set.
-
-3+^|*Permissions* (only effective if an owner password is set; nothing is allowed unless it is given; `--no-canPrint` etc. switch it off explicitly)
-
-|`--canPrint`
-|`-cpt`
-|Allow printing.
-
-|`--canModify`
-|`-cmd`
-|Allow modifying the document.
-
-|`--canExtractContent`
-|`-cec`
-|Allow copying text and images.
-
-|`--canExtractForAccessibility`
-|`-cea`
-|Allow copying content for screen readers.
-
-|`--canFillInForm`
-|`-cff`
-|Allow filling in forms.
-
-|`--canAssemble`
-|`-cas`
-|Allow inserting, removing and rotating pages.
-
-|`--canModifyAnnotations`
-|`-cma`
-|Allow changing annotations (comments, signing).
-
-3+^|*Signing*
-
-|`--certificate <p12 file>`
-|`-cert`
-|Signs the result with the certificate in the file.
-
-|`--certificatePassword <password>`
-|`-cpw`
-|The password of the certificate file.
-
-3+^|*Redaction*
-
-|`--redactText <regex>`
-|`-rt`
-|Removes text that matches the regular expression. Can be repeated.
-
-|`--redactArea <page>:<x>,<y>,<width>,<height>`
-|`-ra`
-|Removes a rectangular area. The values are in points (1/72 inch) from the upper left corner of the page, e.g. `--redactArea 1:50,100,200,20`. Can be repeated.
-
-3+^|*E-invoice*
-
-|`--extractInvoice <xml file>`
-|`-ei`
-|Saves the invoice XML of the document to a file.
-
-|`--attachInvoice <xml file>`
-|`-ai`
-|Attaches the invoice XML to the document.
-
-|`--removeInvoice`
-|`-ri`
-|Removes the invoice. Needed to redact a document that contains an invoice, as the invoice data would not be redacted.
-
-|`--validateInvoice`
-|`-vi`
-|Checks that the resulting file is a valid e-invoice.
-
-3+^|*Checks and other*
-
-|`--validatePdfa`
-|`-vp`
-|Checks that the resulting file follows the PDF standard (PDF/A) it declares.
-
-|`--debug`
-|
-|Shows detailed messages for troubleshooting.
-
-|`--help`
-|`-h`
-|Shows the help text with all options.
-
-|`-Dpdfixit.lang=en`
-|
-|Sets the language (`en`, `de`) for one call. It is a Java system property and is written before the program name.
-|===
-
-*Examples* (after the start command):
-
-* Merge two files and protect them with a password: `--out result.pdf --userpassword secret a.pdf b.pdf`
-* Split a file into files of 10 pages: `--out part.pdf --split 10 big.pdf`
-* Black out an area on page 1: `--out redacted.pdf --redactArea 1:50,100,200,20 in.pdf`
-* Attach an invoice: `--out invoice.pdf --attachInvoice invoice.xml in.pdf`
-
-*Not available on the command line:* converting to a PDF standard (only checking), replacing or merging fonts, creating an invoice from data (only attaching a finished XML file), switching compression, rotating or removing pages.
-
-<<<
-
-=== Exit Codes
-
-[%unbreakable,cols="1,6"]
-|===
-|Code |Meaning
-
-|0  |Success.
-|1  |Unexpected error, see the error output (use `--debug` for the stack trace).
-|2  |No input files given, or invalid command line arguments.
-|3  |No output file (`--out`) given.
-|4  |Malformed `--merge` argument (not `<start>-<amount>-<skip>`).
-|5  |Illegal number in the `--merge` argument.
-|6  |Malformed `--redactText` or `--redactArea` argument.
-|7  |`--validateInvoice` or `--validatePdfa` combined with `--split`.
-|8  |`--extractInvoice` given, but the document contains no invoice.
-|9  |Redaction requested for a document with an invoice, but no `--removeInvoice` given.
-|10 |The invoice XML (`--attachInvoice`) or the certificate (`--certificate`) doesn't exist.
-|11 |The validation of the result failed to run.
-|12 |The result is no valid invoice (`--validateInvoice`).
-|13 |The attached invoice would not be a conform PDF/A-3 / EN 16931 document. The document is not changed.
-|14 |An input file can't be loaded (e.g. wrong or missing password, broken file) or merged. No output is written.
-|15 |The result is not PDF/A conform (`--validatePdfa`).
-|===
-
-*Note:* The CLI currently supports only a subset of the tool's total functionality. +
-Feel free to ask in case you need special functionality.
-
-<<<
-
-=== Headless Environment Considerations
-
-Because the tool uses *PDFBox* for all the magic, there are special considerations for headless environments:
-
-* *GUI is not created for CLI:* +
-If the CLI is used, the User Interface is not created, so it should run on a headless system (a server without a display).
-* *AWT Dependency:* +
-PDFBox internally uses some *Abstract Window Toolkit (AWT)* classes. These classes may require a *full JRE* to work, even if the application is running "off-screen" without a physical display installed. +
-*Pure Headless JRE Risk:* A _pure_ headless JRE might throw an error when an AWT class is instantiated. While you might use the CLI on a headless system, using a JRE specifically configured as _purely_ headless may be problematic.
-
-*Recommendation:* Try running it. Success depends on the specific headless JRE implementation you are using.
-
+// tag::license[]
 == License
 
-ifdef::backend-pdf[]
+ifdef::manual[]
 This project is in the public domain (The Unlicense), see the file `LICENSE`.
 endif::[]
-ifndef::backend-pdf[]
+ifndef::manual[]
 This project is in the public domain (The Unlicense), see link:LICENSE[LICENSE].
 endif::[]
 
-<<<
+A list of the used third party software with their license can be found in the manual.
 
-[[appendix-pdf-standards]]
-== Appendix: PDF Standards
+[[Data]]
+=== Data
 
-A PDF standard is an agreement about what a PDF may contain, so that it behaves the same everywhere and for a long time. The program can set and, as far as that is simple, repair the following ones:
+The business terms for e-invoices (ids, names, occurrence, data types), their descriptions and the business rules are based on the standard EN 16931-1, German version DIN EN 16931-1:2020-12 (EN 16931-1:2017+A1:2019+AC:2020). +
+The descriptions and rules are reworded as short, simple hints in English and German, they are not the wording of the standard; in case of doubt the text of the standard applies. +
+Which XML element of the CII syntax belongs to which business term is taken from `cii-xr.xsl` of https://github.com/itplr-kosit/xrechnung-visualization[KoSIT xrechnung-visualization] (Apache License 2.0).
 
-[cols="1,2,4"]
-|===
-|Standard |Purpose |Specialities
+NOTE: This application contains an implementation of the semantic data model of EN 16931-1. The reproduction is with the permission of CEN and DIN as copyright owners. CEN and DIN bear no liability from the use of the content and implementation of this application and give no warranties expressed or implied for any purpose of such implementation. In case of doubt, the official text of the standard provided by DIN (https://www.dinmedia.de) applies.
 
-|PDF/A-1b
-|Archiving (oldest)
-|Looks the same everywhere. No transparency, no attachments (an e-invoice is lost), no compression of the file structure. Can be checked.
-
-|PDF/A-1a
-|Archiving
-|Like 1b, plus a structure for screen readers. The program can't create that structure; the check tells what is missing.
-
-|PDF/A-2b
-|Archiving
-|Like 1b, but allows transparency and smaller files. No attachments, except PDF/A files (an e-invoice is lost).
-
-|PDF/A-2u
-|Archiving
-|Like 2b, plus reliable copying of the text. The program can't create the needed tables for all fonts; the check tells.
-
-|PDF/A-2a
-|Archiving
-|Like 2u, plus a structure for screen readers (can't be created by the program).
-
-|PDF/A-3b
-|Archiving, e-invoices
-|Like 2b, but any file may be attached. Used for e-invoices (ZUGFeRD / Factur-X).
-
-|PDF/A-3u, PDF/A-3a
-|Archiving, e-invoices
-|Like 3b, plus reliable text copying (u), or plus a structure for screen readers (a).
-
-|PDF/A-4
-|Archiving (newest)
-|Based on a newer PDF version. Simplified levels.
-
-|PDF/A-4e
-|Archiving
-|Like 4, also for 3D and engineering content.
-
-|PDF/A-4f
-|Archiving
-|Like 4, attachments are allowed.
-
-|PDF/X-1a, X-3, X-4
-|Exchange of print data
-|Colors and page boxes must be defined. The program sets information, trim box, sRGB output intent and fonts. X-4 allows transparency. Can't be checked.
-
-|PDF/UA-1
-|Accessibility
-|Readable by screen readers. The program sets language, title display and tab order, but can't create the structure. Can't be checked.
-
-|PDF/E-1
-|Engineering documents
-|Exchange of technical documents. Only declared. Can't be checked.
-
-|PDF/VT-1
-|Variable data printing
-|E.g. mass mailings. Only declared. Can't be checked.
-|===
-
-If you are unsure, use *PDF/A-3b* for e-invoices and *PDF/A-2b* for plain archiving.
-
-
-<<<
-
-== Appendix: Dependencies
-
-The libraries and fonts the tool uses (versions are defined in `build.gradle`). The code needs Java 17 or newer.
-
-[cols="2,3,5",options="header"]
-|===
-|Library |Used for |Task
-
-|https://pdfbox.apache.org[Apache PDFBox] (`pdfbox`, `fontbox`)
-|PDF handling
-|Reads and writes PDF files and renders the pages for the thumbnails and the page images. It also provides the document structure for merging, splitting, rotating, deleting, redacting, encrypting and signing, and the fonts for the text extraction.
-
-|https://commons.apache.org/proper/commons-logging/[Commons Logging]
-|Logging of PDFBox
-|PDFBox writes its messages through it. The version is fixed to the one PDFBox uses.
-
-|https://www.bouncycastle.org/java.html[Bouncy Castle] (`bcprov`, `bcpkix`)
-|Digital signatures
-|Creates the PKCS#7 signature and handles the certificates when a file is signed with `--certificate`.
-
-|https://www.mustangproject.org[Mustang] (`library`, `validator`)
-|E-invoices (ZUGFeRD / Factur-X)
-|Attaches the invoice XML to a PDF/A-3 document, adds the e-invoice metadata and validates PDF/A-3 and the EN 16931 rules.
-
-|https://github.com/qos-ch/slf4j[SLF4J] (`slf4j-nop`)
-|Logging of Mustang
-|Discards the log output of Mustang, which would otherwise disturb the console.
-
-|https://verapdf.org[veraPDF] (`core`, `validation-model`, `metadata-fixer`, `feature-reporting`)
-|PDF/A validation
-|Checks a document against the PDF/A level it declares and repairs its XMP metadata. veraPDF is dual-licensed (GPL 3 or MPL 2.0), this tool uses it under the https://www.mozilla.org/MPL/2.0/[Mozilla Public License 2.0]. It is not modified, the source is at https://github.com/veraPDF/veraPDF-library. The licenses of all libraries are listed in `THIRD-PARTY-LICENSES.txt` beside the jar.
-
-|https://github.com/FasterXML/jackson[Jackson] (`jackson-databind`)
-|JSON
-|Stores the seller and buyer presets in `~/.pdfixit/parties.json`. The version is the one Mustang uses.
-
-|https://www.formdev.com/flatlaf/[FlatLaf] (`flatlaf`, `flatlaf-fonts-roboto`)
-|User interface
-|The modern Look-And-Feel, including the light and dark themes, and the Roboto font.
-
-|https://github.com/bweng20/jSVGIcon[jSVGIcon]
-|Icons
-|Converts the SVG files of the icons (e.g. `calendar.svg`) to Swing icons that scale with the font size.
-
-|https://picocli.info[picocli]
-|Command line interface
-|Parses the command line options, creates the help text and the exit codes. The annotation processor `picocli-codegen` checks the option annotations while compiling.
-
-|https://fonts.google.com/specimen/Arimo[Arimo, Tinos, Cousine] (bundled `.ttf` files)
-|Substitute fonts
-|Metric compatible replacements for Arial/Helvetica, Times and Courier. They are embedded when fonts are missing for PDF/A-3 and offered in the _Fonts_ menu. Licensed under the Apache License 2.0.
-
-|https://junit.org/junit5/[JUnit 5]
-|Tests
-|Runs the unit tests (test scope only, not part of the application).
-|===
+The code lists (countries, currencies, units, payment means, ...) are those of EN 16931, taken from the listing of the European Commission: "Full listing of the code lists as used in EN16931", version 18.0, effective 2026-11-15 (https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/Registry+of+supporting+artefacts+to+implement+EN16931[Registry of supporting artefacts to implement EN16931]). +
+The codes and their names are maintained by ISO (ISO 3166-1 country codes, ISO 4217 currency codes, ISO/IEC 6523 identifier schemes), UN/ECE (UNTDID code lists, Recommendations No. 20 and 21 for units), IANA (MIME types) and the European Commission (EAS, VATEX).
+// end::license[]

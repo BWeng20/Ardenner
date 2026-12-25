@@ -1,0 +1,5 @@
+// The interface of the sources of a mail merge (DataSource, DataTable). The program and the plugins are built against
+// it; at run time a plugin gets it from the program.
+plugins {
+    id 'java-library'
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Status "warning": an amber disc with a white exclamation mark (e.g. a signature that is not trusted). -->
+    <circle cx="12" cy="12" r="10" fill="#E8A317" stroke="none"/>
+    <path fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" d="M12,6.6 L12,13"/>
+    <circle cx="12" cy="16.9" r="1.4" fill="#FFFFFF" stroke="none"/>
+</svg>

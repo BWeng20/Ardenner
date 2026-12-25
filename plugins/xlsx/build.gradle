@@ -1,0 +1,25 @@
+// The source of Excel files (XLSX) of the mail merge, with Apache POI. It comes with the program: its jar is in the
+// program, its libraries are downloaded when the user installs it, see gradle/mailmerge-plugin.gradle.
+plugins {
+    id 'java'
+}
+
+ext.plugin = [
+        id        : 'xlsx',
+        name      : [de: 'Excel-Dateien', en: 'Excel files'],
+        extensions: ['xlsx', 'xlsm', 'xls'],
+        // The versions of the program it works with, as a Maven version range.
+        app       : '[4.0,5)'
+]
+
+// The tests of the program write Excel files with it, too.
+ext.poiVersion = '6.0.1'
+
+dependencies {
+    // From the program at run time.
+    compileOnly project(':mailmerge-api')
+    implementation "org.apache.poi:poi-ooxml:${poiVersion}"
+    testImplementation project(':mailmerge-api')
+}
+
+apply from: rootProject.file('gradle/mailmerge-plugin.gradle')

@@ -1,0 +1,16 @@
+// Tools of the build itself, used by build.gradle (not part of the program).
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation gradleApi()
+    // SvgToImage: jSVGIcon draws the SVG, the same version as in the program.
+    implementation 'io.github.bweng20:jSVGIcon:1.7.1'
+    // UpdateCodeLists: reads an Excel file, the same version as in plugins/xlsx/build.gradle.
+    implementation 'org.apache.poi:poi-ooxml:6.0.1'
+}

@@ -1,0 +1,116 @@
+{
+  "format" : "ardenner-layout",
+  "version" : 1,
+  "document" : "letter",
+  "continuation" : "blank",
+  "font" : {
+    "name" : "Arimo",
+    "size" : 10
+  },
+  "fields" : [ {
+    "id" : "sender.address",
+    "page" : 1,
+    "rect" : [ 25, 45, 80, 5 ],
+    "size" : 7,
+    "singleLine" : true
+  }, {
+    "id" : "recipient.address",
+    "page" : 1,
+    "rect" : [ 25, 62.7, 80, 27.3 ]
+  }, {
+    "id" : "yourReference",
+    "page" : 1,
+    "rect" : [ 125, 50, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "ourReference",
+    "page" : 1,
+    "rect" : [ 125, 55, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "sender.contactName",
+    "page" : 1,
+    "rect" : [ 125, 60, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "sender.phone",
+    "page" : 1,
+    "rect" : [ 125, 65, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "sender.email",
+    "page" : 1,
+    "rect" : [ 125, 70, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "date",
+    "page" : 1,
+    "rect" : [ 125, 75, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "date",
+    "page" : "next",
+    "rect" : [ 125, 20, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "page",
+    "page" : "next",
+    "rect" : [ 125, 25, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "sender.name",
+    "page" : 1,
+    "rect" : [ 25, 20, 165, 8 ],
+    "size" : 14,
+    "bold" : true,
+    "label" : false
+  }, {
+    "id" : "sender.vatId",
+    "page" : 1,
+    "rect" : [ 25, 272, 80, 4 ],
+    "size" : 8
+  }, {
+    "id" : "sender.taxId",
+    "page" : 1,
+    "rect" : [ 25, 276, 80, 4 ],
+    "size" : 8
+  }, {
+    "id" : "sender.iban",
+    "page" : 1,
+    "rect" : [ 110, 272, 80, 4 ],
+    "size" : 8
+  }, {
+    "id" : "sender.bic",
+    "page" : 1,
+    "rect" : [ 110, 276, 80, 4 ],
+    "size" : 8
+  } ],
+  "body" : {
+    "regions" : [ {
+      "page" : 1,
+      "rect" : [ 25, 98.5, 165, 166.5 ]
+    }, {
+      "page" : "next",
+      "rect" : [ 25, 35, 165, 230 ]
+    } ],
+    "parts" : [ {
+      "id" : "subject",
+      "bold" : true
+    }, {
+      "id" : "salutation",
+      "spaceBefore" : 8.5
+    }, {
+      "id" : "body",
+      "spaceBefore" : 4.2
+    }, {
+      "id" : "closing",
+      "spaceBefore" : 4.2
+    }, {
+      "id" : "signer",
+      "spaceBefore" : 12.7
+    } ]
+  },
+  "table" : {
+    "header" : true
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of the round button of the SVG import that sets the frame tight around what is drawn (RoundSvgButton):
+         a shape with the corners of a frame close around it. The color is the foreground color of the button. -->
+    <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+          d="M5,9 V5 H9 M15,5 H19 V9 M19,15 V19 H15 M9,19 H5 V15"/>
+    <circle fill="none" stroke="currentColor" stroke-width="1.8" cx="12" cy="12" r="4.2"/>
+</svg>

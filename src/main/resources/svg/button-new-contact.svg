@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Symbol of the round button that makes a new party, e.g. a contact (RoundSvgButton): a person with a plus.
+         The color is the foreground color of the button. -->
+    <circle cx="10" cy="9.4" r="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+          d="M5.6,17.4 C5.6,14.8 7.4,13.4 10,13.4 C12.6,13.4 14.4,14.8 14.4,17.4"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" d="M17,8.2 V12.2 M15,10.2 H19"/>
+</svg>

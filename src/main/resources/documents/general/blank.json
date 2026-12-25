@@ -1,0 +1,43 @@
+{
+  "format" : "ardenner-layout",
+  "version" : 1,
+  "document" : "general",
+  "continuation" : "blank",
+  "font" : {
+    "name" : "Arimo",
+    "size" : 10
+  },
+  "fields" : [ {
+    "id" : "date",
+    "page" : 1,
+    "rect" : [ 125, 20, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "date",
+    "page" : "next",
+    "rect" : [ 125, 20, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "page",
+    "page" : "next",
+    "rect" : [ 125, 25, 75, 5 ],
+    "align" : "right"
+  } ],
+  "body" : {
+    "regions" : [ {
+      "page" : 1,
+      "rect" : [ 25, 30, 165, 245 ]
+    }, {
+      "page" : "next",
+      "rect" : [ 25, 35, 165, 230 ]
+    } ],
+    "parts" : [ {
+      "id" : "title",
+      "size" : 14,
+      "bold" : true
+    }, {
+      "id" : "body",
+      "spaceBefore" : 6
+    } ]
+  }
+}

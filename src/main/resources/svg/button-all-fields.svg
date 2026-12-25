@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+    <!-- Icon of the button that shows all values of the e-invoice (wizard strip): rows of a list, each with the mark of
+         its business term, and a magnifying glass over the last row. The color is the foreground color of the button. -->
+    <rect fill="currentColor" stroke="none" x="3" y="4.5" width="3" height="3" rx="0.6"/>
+    <rect fill="currentColor" stroke="none" x="3" y="10.5" width="3" height="3" rx="0.6"/>
+    <rect fill="currentColor" stroke="none" x="3" y="16.5" width="3" height="3" rx="0.6"/>
+    <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          d="M8.5,6 H20.5 M8.5,12 H11.5 M8.5,18 H10"/>
+    <circle fill="none" stroke="currentColor" stroke-width="1.6" cx="15.5" cy="15.5" r="3.6"/>
+    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18.2,18.2 L21,21"/>
+</svg>

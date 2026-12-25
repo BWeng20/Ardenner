@@ -1,0 +1,80 @@
+{
+  "format" : "ardenner-layout",
+  "version" : 1,
+  "document" : "invoice",
+  "font" : {
+    "name" : "Arimo",
+    "size" : 10
+  },
+  "fields" : [ {
+    "id" : "seller.address",
+    "page" : 1,
+    "rect" : [ 25, 27, 80, 5 ],
+    "size" : 7,
+    "singleLine" : true
+  }, {
+    "id" : "buyer.address",
+    "page" : 1,
+    "rect" : [ 25, 44.7, 80, 27.3 ]
+  }, {
+    "id" : "number",
+    "page" : 1,
+    "rect" : [ 125, 32, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "issueDate",
+    "page" : 1,
+    "rect" : [ 125, 37, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "deliveryDate",
+    "page" : 1,
+    "rect" : [ 125, 42, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "period",
+    "page" : 1,
+    "rect" : [ 125, 47, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "dueDate",
+    "page" : 1,
+    "rect" : [ 125, 52, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "buyerReference",
+    "page" : 1,
+    "rect" : [ 125, 57, 75, 5 ],
+    "align" : "right",
+    "closeGap" : true
+  }, {
+    "id" : "number",
+    "page" : "next",
+    "rect" : [ 125, 20, 75, 5 ],
+    "align" : "right"
+  }, {
+    "id" : "page",
+    "page" : "next",
+    "rect" : [ 125, 25, 75, 5 ],
+    "align" : "right"
+  } ],
+  "body" : {
+    "regions" : [ {
+      "page" : 1,
+      "rect" : [ 25, 80.5, 165, 184.5 ]
+    }, {
+      "page" : "next",
+      "rect" : [ 25, 35, 165, 230 ]
+    } ],
+    "parts" : [ "note", "lines", "totals", "vatExemptionReason", "buyer.vatId", "paymentTerms", "seller.accountHolder", "seller.iban", "seller.bic", "paymentReference" ]
+  },
+  "table" : {
+    "columns" : [ "pos", "name", "quantity", "unit", "price", "vatPercent", "total" ],
+    "header" : true
+  }
+}
