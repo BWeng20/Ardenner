@@ -527,6 +527,10 @@ ext.jlinkModules = 'java.base,java.compiler,java.desktop,java.logging,java.manag
 // second start only hands its files over (UnixDomainSockets needs a SecureRandom). The list depends on the
 // system: SunMSCAPI is only in the JDKs for Windows. checkHandOver (after msi) finds a provider that is missing.
 ext.jlinkModules += ',java.security.jgss,java.smartcardio,java.xml.crypto,jdk.crypto.cryptoki,jdk.security.jgss'
+// jdk.localedata: numbers, amounts and dates of all languages but American English. Without it they are written and read the
+// English way, also with German texts. jdk.net: the HTTP client of DSS, for the EU Trusted Lists and checking revocation
+// online. Nothing fails to start without them, and it only shows in the packages: Gradle runs the program on a full JDK.
+ext.jlinkModules += ',jdk.localedata,jdk.net'
 if (windows)
     ext.jlinkModules += ',jdk.crypto.mscapi'
 

@@ -154,5 +154,6 @@ If a library is new or gone, update "Appendix: Dependencies" in both manuals. Th
 == Java runtime and build tools
 
 * The installers contain the Java runtime of the JDK that runs Gradle (Eclipse Temurin 25, `gradle/gradle-daemon-jvm.properties`). Install its newest update before building a release, else users get old security holes.
+* This runtime contains only the modules listed in `build.gradle` (`jlinkModules`). What is missing doesn't show in the tests or when Gradle starts the program. So start the program from the package before a release, in German: amounts and dates must look like `1.234,50 €` and `25.12.2026`, and the EU Trusted Lists must load.
 * Gradle: `gradle/wrapper/gradle-wrapper.properties`.
 * WiX Toolset for the Windows installer, with its extensions, see `build.gradle`.
