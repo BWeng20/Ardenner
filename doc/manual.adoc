@@ -24,11 +24,10 @@ ifndef::manual[]
 toc::[]
 endif::[]
 
-
 [[working-with-pdfs]]
 == Working with PDFs
 
-Each tab on the left of a Toolbox window opens its panel beside it, one at a time. A click on the open tab hides the panel and gives the pages the room. The buttons below (*Open…*, *Add…*, *File in Invoice Manager*, *Save As…*) are then shown as symbols; their names are in the tooltips. Without a document, the panel is hidden at first. The first document opens the tab that was open last with a document. If the panel was hidden then, it stays hidden.
+Each tab on the left of a Toolbox window opens its panel beside it. A click on the open tab hides the panel and gives the pages the room. The buttons below are then shown as symbols; their names are in the tooltips.
 
 === Load a PDF
 
@@ -62,20 +61,6 @@ The file is then saved without passwords, unless you enter some in the *Permissi
 
 *File in Invoice Manager* beside it files the document with its e-invoice in the invoice folder of a business, see <<filing>>.
 
-[[pages]]
-=== Edit Pages
-The bar to the right of the preview works on the current page. The tooltips name the function of each button.
-
-* The arrows at the top go to the previous and next page, the counter between them shows the current page.
-* The round arrow turns the current page by 90° clockwise, the button below it turns all pages. Click two or three times for 180° or 270°.
-* Two buttons move the current page before the previous one or after the next one.
-* The bin deletes the current page.
-* The other buttons find <<qr-codes,QR codes>>, turn pages into <<page-to-image,images>>, <<export-images,export images>> and open the <<redaction,redaction>>.
-
-*Merge:* *Add…* appends the pages of further PDFs. In its file dialog you can choose *Mix* instead: from the page in *Insert before Page* on, sections of the new file alternate with sections of the document, each with the number of pages given.
-
-*Split:* *Split Document* in the *Document* tab splits the PDF into files of *Number of Pages* pages each. You choose a file name, and the number of each file is added to it. If files with these names exist already, the program asks whether to replace them. The parts of a PDF/A document are no longer PDF/A; the program warns about this.
-
 [[zoom]]
 === Zoom and Move the View
 Wherever a PDF preview is shown, you can zoom in and out in steps from 50 % to 400 %:
@@ -95,6 +80,20 @@ Zooming doesn't render the pages again. Their resolution is set in _Options > Re
 
 In the previews of the wizards, the letter and the mail merge, a page shows its size at the top right while the mouse is over it, e.g. "A4 · 210 × 297 mm".
 
+[[pages]]
+=== Edit Pages
+The bar to the right of the preview works on the current page. The tooltips name the function of each button.
+
+* The arrows at the top go to the previous and next page, the counter between them shows the current page.
+* The round arrow turns the current page by 90° clockwise, the button below it turns all pages. Click two or three times for 180° or 270°.
+* Two buttons move the current page before the previous one or after the next one.
+* The bin deletes the current page.
+* The other buttons find <<qr-codes,QR codes>>, turn pages into <<page-to-image,images>>, <<export-images,export images>> and open the <<redaction,redaction>>.
+
+*Merge:* *Add…* appends the pages of further PDFs. In its file dialog you can choose *Mix* instead: from the page in *Insert before Page* on, sections of the new file alternate with sections of the document, each with the number of pages given.
+
+*Split:* *Split Document* in the *Document* tab splits the PDF into files of *Number of Pages* pages each. You choose a file name, and the number of each file is added to it. If files with these names exist already, the program asks whether to replace them. The parts of a PDF/A document are no longer PDF/A; the program warns about this.
+
 [[passwords]]
 === Passwords and Permissions
 The *Permissions* tab sets how the written file is protected. After loading, the boxes show the permissions of the loaded file; for an unprotected file, everything is ticked. A line below says which case it is. Files appended with *Add…* don't change the boxes.
@@ -111,211 +110,9 @@ _Options > Remember Passwords_ stores the owner, user and signing passwords in t
 *Note:* The passwords are stored *unencrypted*: on Windows in the registry, on Linux and macOS in a file in the home folder. Any program that runs under your account can read them. Don't use this option on shared computers.
 --
 
-[[qr-codes]]
-=== Find QR Codes
+=== Sign the File with a Certificate
 
-The QR code button beside the page preview searches the current page. *Search all pages* in its dialog searches the whole document.
-
-Codes are found in pictures, also in scans, and in drawings. They are marked on the page. The content is shown as plain text and can be copied. Links are never opened.
-
-A payment code, the "GiroCode" as defined in EPC069-12, is broken down and checked. If the PDF is an e-invoice, the program compares IBAN, amount and remittance information with the data of the invoice. It compares the remittance information only if the invoice has one. Differences are shown as a warning, because the code may have been replaced. A match doesn't prove that the invoice is genuine.
-
-Barcodes are not searched. Other payment codes such as the Swiss QR-bill are shown as text.
-
-=== Attached Files
-
-The *Attachments* tab lists all files that are attached to the PDF. These are the attachments of the document and the file attachment annotations on the pages. For those, the page number is shown as well. The number on the tab says how many files there are.
-
-The invoice data, e.g. `factur-x.xml`, and the layout of a template, `ardenner-layout.json`, are listed too. If the layout is removed, the template is a normal PDF afterwards.
-
-The tool tip of a row shows the description, the page, the date of the last change and the size.
-
-==== Attach Files
-
-*Add…* or dropping files on the list shows the details of each file before it is attached: name, description, MIME type and relationship. They start with:
-
-* the file name,
-* an empty description,
-* the MIME type the system knows for the file,
-* the relationship _Supplement_.
-
-All of them can be changed. With several files, each has its own dialog and can be skipped.
-
-*Properties…* (or *F2*) changes the name, the description and the relationship of a file. Any name is possible except one another attached file already has, since that file would be lost. Characters a folder doesn't allow are replaced only when a file is saved. With a name of e-invoice data, such as `factur-x.xml`, the program asks first: it then takes the file for the document's e-invoice. *Remove* takes the selected files out of the document.
-
-==== Attach Invoice Data
-
-The dialog of *Add…* recognizes invoice data. This is a file that
-
-* contains a CII invoice as XML, whatever its name. CII invoices are ZUGFeRD 2, Factur-X and XRechnung in CII.
-* or has the name of invoice data: `factur-x.xml`, `zugferd-invoice.xml` or `xrechnung.xml`.
-
-For such a file the dialog fills in the fields the way the invoice of a document needs them. That is e.g. the name `factur-x.xml`, the MIME type `text/xml` and, depending on the profile of the invoice, the relationship _Alternative_ or _Data_.
-
-What happens to the file depends on its name:
-
-* *If the suggested name stays*, the file becomes the invoice of the document and replaces an invoice the document has. It is attached as it is, also to a document that isn't PDF/A-3. The *E-Invoice* tab checks it and offers *Repair*, see <<invoice-tab,E-Invoice tab>>. The dialog points this out below the name.
-* *With another name* it becomes a regular attachment.
-
-The *E-Invoice* tab shows the invoice of the document. Its XML file is saved, replaced or removed here in the *Attachments* tab.
-
-==== Open and Save
-
-* *Open* or a double-click opens a file in the program the system has for it. +
-Files that program would run instead of showing them are never opened, only saved. These are e.g. `.exe`, `.bat`, `.js` and `.jar`.
-* *Save As…* saves the selected files.
-* *Save All…* saves all files into a folder.
-
-[[export-images]]
-=== Export Embedded Images
-
-Shows the embedded images and exports them. Some PDF programs split images into fragments. This tool can put them together into one image again.
-
-[[page-to-image]]
-=== Convert Page to a single Image
-
-The page is replaced by an image of it. This also removes hidden objects, for example text or images that are still in the document after a failed redaction.
-
-* Pages with JPEG 2000 images are not converted. The program can't decode these images, they would be empty in the picture. This also holds for *All Pages to Images*.
-* Pages with print effects are converted, but the program warns. Print effects are overprinting, knockout groups and blend modes. Other PDF programs may show such pages differently from the image.
-
-[[redaction]]
-=== Redact Text and Areas
-
-Removes text or rectangular areas for good.
-
-Open the redaction dialog of a page. There you mark areas with the mouse or search for text.
-
-* To mark small text exactly, zoom in. Zooming and moving work as in the <<zoom,preview>>.
-* *Undo* or Ctrl+Z takes back the last change of the marked areas.
-
-The help button of the dialog explains the details.
-
-*How it works:* Each affected page is rendered into an image. The areas are painted over, black by default, and the page is replaced by this image. The redacted content is really removed, not just covered. This also holds for every other text of this page. Pages without redacted areas stay unchanged.
-
-The image is rendered like the page in the redaction dialog: what you see there is the result. Other PDF programs may show some pages slightly differently, mostly because of <<page-to-image,print effects>>. If a redacted page uses such effects, the program says so afterwards. Check the redacted pages before saving. Until then the file is not changed.
-
-On redacted pages, text can no longer be selected or searched. Annotations such as links, comments and form fields are dropped.
-
-Pages with JPEG 2000 images can't be redacted, for the same reason as in <<page-to-image>>. The program says so before you mark areas.
-
-[IMPORTANT%unbreakable]
-====
-Redaction cleans only the *content of the pages*. The following is *not* removed. Check it yourself before you pass a redacted document on:
-
-* Bookmarks, document information such as title and author, and XMP metadata.
-* Attached files. An e-invoice is recognized: the program asks what shall happen to it.
-* Values of form fields, because they are stored outside the pages.
-
-The text search finds only real text, not text in images as on scanned pages. Mark such areas by hand.
-====
-
-[[pdf-standards]]
-=== PDF Standards
-Many companies and authorities ask for PDFs that stay readable for years, are fit for printing or are accessible for people with disabilities. Such requirements are met by _PDF standards_, see the table in <<appendix-pdf-standards,Appendix: PDF Standards>>. A PDF states which standard it follows. The program shows it beside the page count.
-
-==== Change the Standard
-The *PDF Standard…* button opens a dialog with the available standards. For each one it says in plain words what is changed. With a warning sign it shows what is lost or can't be fixed. Nothing is changed before you confirm.
-
-Not every document can be converted. The program automatically repairs what can be repaired. Some documents can't be brought into a standard, though. The check result says what is missing.
-
-If "**none**" is set, the document is a plain PDF afterwards. An e-invoice is then no longer a valid e-invoice.
-
-==== Keep the Standard
-If a document follows a standard, the program protects it from changes that would break the standard. Passwords and appending documents that don't follow the standard are then disabled. Before splitting, it warns, because the parts are no longer PDF/A.
-
-If a loaded document has defects a repair can fix, a dialog lists them with the planned changes. Nothing is changed until you click *Repair*.
-
-==== Repair
-The same repair is used everywhere:
-
-* in the dialog when loading,
-* in the result of *Validate PDF/A*,
-* in the result after changing the standard. There it is offered only if defects remain. The button disappears when there are none left.
-
-The dialog when loading can be closed. You then start the repair later from *Validate PDF/A*.
-
-The repair
-
-* fixes content the standard forbids,
-* adds the sRGB output intent,
-* embeds missing fonts,
-* aligns document information and XMP metadata,
-* removes an invalid XMP extension schema,
-* runs the metadata fixer of veraPDF.
-
-A document that declares level a gets the formal structure of <<tagging,level a>>.
-
-The repair never changes the standard on its own. An example: a PDF/A-1 or PDF/A-2 document has attachments that only PDF/A-3 allows. Then the program asks whether to switch to PDF/A-3b so the attachments stay.
-
-[[tagging]]
-==== Level a (Tagged)
-Level a requires a logical structure. Only the program that made the document can describe it correctly. If a document has no structure, the program adds a *formal* structure:
-
-* one section per page, named "Page 1", "Page 2" and so on in the language of the program,
-* the content of the page as one paragraph.
-
-This meets the standard. A screen reader gets no headings, lists, tables or image descriptions, though.
-
-A document that already has a structure is never changed. The formal structure is also added by
-
-* the repair of a document that declares level a,
-* choosing the same level again in *PDF Standard…*.
-
-If the document has another standard, the program asks whether it may switch.
-
-[[standard-notes]]
-==== More Notes
-* *Invoices:* An e-invoice needs PDF/A-3. If the document has another standard, *Repair* in the *E-Invoice* tab and `--attachInvoice` ask whether they may switch. The conformance letter is kept: a becomes PDF/A-3a, u becomes PDF/A-3u, every other standard becomes PDF/A-3b.
-* *Compression:* PDF/A-1, PDF/X-1a and PDF/X-3 forbid compression. For these standards the *Compression* option is switched off and disabled. The program says so.
-* *Document information:* Title, author and so on are stored in two places in the file. The archiving standards require both to be the same. The program therefore writes both.
-
-=== Fonts
-_Fonts > Show Fonts…_ lists the fonts of the document.
-
-* *Replace…* in this dialog: A selected font can be replaced by one of the bundled fonts. The best match is proposed. The text keeps its characters but uses the new font.
-* *Missing fonts:* If a PDF standard requires embedded fonts, missing ones are embedded. A similar bundled font is used for this, e.g. Arimo for Arial. Fonts without a metric-compatible replacement such as Calibri look slightly different afterwards. The font Symbol is replaced by Symbol Neu Euro.
-+
-Other symbol fonts such as Wingdings and ZapfDingbats, unusual fonts and characters the replacement doesn't have, e.g. Chinese ones, can't be replaced. The program reports them and leaves the document unchanged.
-* *Own fonts:* *Fonts > Manage Fonts…* imports TrueType files with the extension `.ttf`. They can then be used like the bundled ones.
-+
-Not usable are fonts with PostScript outlines, that is OpenType/CFF, font collections with the extension `.ttc` and fonts that forbid embedding. If a font lacks characters of the text, it is refused. The message lists the missing characters.
-* *Merge Duplicates…* in this dialog: Fonts that are there several times, e.g. one copy per page, are merged. This makes the file smaller. Fonts that differ so much that the text would change stay separate.
-* The bundled fonts Arimo, Tinos, Cousine and Symbol Neu Euro are under the Apache License 2.0.
-
-[[inspector]]
-=== PDF Inspector
-The PDF Inspector shows all objects of the document as they are in the PDF: dictionaries, arrays, streams and their values, and changes them. Open it with _File > Inspect…_ or Ctrl+I. It opens in its own window and follows the document of its window: changes are shown after a moment, with the same object selected.
-
-* *Structure* shows the objects as a tree, starting at the trailer: e.g. _Root > Pages > Kids > [0]_ for the first page. Each line shows the key, the type and size or the value, and for a numbered object its number, e.g. `12 0 R`. A reference back to an object further up is marked "(refers back up)" and isn't opened again.
-* *Objects* lists all numbered objects by number, with type, their way from the trailer and how many objects refer to them. Objects that can't be reached from the trailer are listed too, e.g. those left over from earlier versions of the file. They are left out when the document is written; the status line counts them.
-* *Search* (Ctrl+F) finds objects by number, key or value, e.g. `12`, `Watermark` or a text in a string. It applies to both views: _Objects_ lists the matching ones, _Structure_ shows them in bold with the way to them from the trailer. Matching objects that can't be reached from the trailer are only listed in _Objects_.
-
-On the right, the selected object is shown with its number, type and way from the trailer:
-
-* *Entries* lists the keys or elements with type and value. A double-click opens the entry, a reference opens the object it refers to.
-* For a stream, *Text*, *XML*, *Image* and *Hex* show its data, decoded, as far as they fit the kind of data. _XML_ indents XML data, e.g. the XMP metadata. _Export…_ writes the data into a file: decoded, images in JPEG or JPEG 2000 as they are.
-* *Used by* lists the objects that refer to the selected one, with the place in them. A double-click opens such an object.
-
-Selecting a page dictionary also shows that page in the window.
-
-==== Change Objects
-The buttons above the entries change the selected object:
-
-* *Edit…* (F2, or a double-click on a simple value) changes key, type and value of an entry. A name is typed without slash, a string as text or as bytes in hex in angle brackets, e.g. `<48656C6C6F>`, a reference as `12 0 R`. A value that doesn't fit the type, e.g. a letter in an integer, is refused with the reason. An array or dictionary keeps its content unless you choose another type. Its elements are changed one by one: a double-click opens it.
-* *Add…* adds an entry to a dictionary, or an element to an array after the selected one. A new dictionary or array starts empty.
-* *Delete* (Del) removes the entry. An object it refers to stays in the file.
-* *Up* and *Down* move an element of an array.
-* *Delete Object…* removes all references to a numbered object. When the document is written, the object is left out.
-* *Edit Text…* changes the data of a stream as text, e.g. the XMP metadata. *Replace…* takes the data from a file; a JPEG or JPEG 2000 image is stored as it is, other data compressed. Entries such as `/Width` stay as they are: they must fit the new data.
-
-A right click on an object in the tree or the list shows its page (also the page of an annotation), copies its number, or deletes it.
-
-The dialogs say what a change does, e.g. that a value replaces a reference, that another entry with the same key is replaced, or that changing `/Filter` of a stream doesn't change its data. For a signed document, the inspector says that each change breaks the signature.
-
-A change counts like any other in the window: the window shows unsaved changes, the pages are drawn again, and _Save As…_ writes it. *Undo* (Ctrl+Z) and *Redo* (Ctrl+Y) take changes of the inspector back and do them again, as long as the window has the same document.
-
-NOTE: The numbers are those the objects have at the moment. When the program has written the document, e.g. for a check, PDFBox has numbered the objects anew; then they can differ from the numbers in the file on disk.
+*Sign when saving* signs the file with a certificate when it is written. A `.p12` file with an X.509 certificate is needed.
 
 === Check Signatures
 
@@ -369,9 +166,196 @@ Whoever restores a backup also restores the trust in its certificates. So only r
 
 The invoices and received invoices of a business are checked with its settings, also in the Toolbox window. The *Trusted Root Certificates* menu then says so. For such a file *Trust Certificate…* asks whether the certificate is trusted only for the business or for all files.
 
-=== Sign the File with a Certificate
+=== Attached Files
 
-*Sign when saving* signs the file with a certificate when it is written. A `.p12` file with an X.509 certificate is needed.
+The *Attachments* tab lists all files that are attached to the PDF. These are the attachments of the document and the file attachment annotations on the pages. For those, the page number is shown as well. The number on the tab says how many files there are.
+
+The invoice data, e.g. `factur-x.xml`, and the layout of a template, `ardenner-layout.json`, are listed too. If the layout is removed, the template is a normal PDF afterwards.
+
+The tool tip of a row shows the description, the page, the date of the last change and the size.
+
+==== Attach Files
+
+*Add…* or dropping files on the list shows the details of each file before it is attached: name, description, MIME type and relationship. All of them can be changed. With several files, each has its own dialog and can be skipped.
+
+*Properties…* (or *F2*) changes the name, the description and the relationship of a file. Any name is possible except one another attached file already has, since that file would be lost. Characters a folder doesn't allow are replaced only when a file is saved. With a name of e-invoice data, such as `factur-x.xml`, the program asks first: it then takes the file for the document's e-invoice. *Remove* takes the selected files out of the document.
+
+==== Attach Invoice Data
+
+The dialog of *Add…* recognizes invoice data. This is a file that
+
+* contains a CII invoice as XML, whatever its name. CII invoices are ZUGFeRD 2, Factur-X and XRechnung in CII.
+* or has the name of invoice data: `factur-x.xml`, `zugferd-invoice.xml` or `xrechnung.xml`.
+
+For such a file the dialog fills in the fields the way the invoice of a document needs them. That is e.g. the name `factur-x.xml`, the MIME type `text/xml` and, depending on the profile of the invoice, the relationship _Alternative_ or _Data_.
+
+What happens to the file depends on its name:
+
+* *If the suggested name stays*, the file becomes the invoice of the document and replaces an invoice the document has. It is attached as it is, also to a document that isn't PDF/A-3. The *E-Invoice* tab checks it and offers *Repair*, see <<invoice-tab,E-Invoice tab>>. The dialog points this out below the name.
+* *With another name* it becomes a regular attachment.
+
+The *E-Invoice* tab shows the invoice of the document. Its XML file is saved, replaced or removed here in the *Attachments* tab.
+
+==== Open and Save
+
+* *Open* or a double-click opens a file in the program the system has for it. +
+Files that program would run instead of showing them are never opened, only saved. These are e.g. `.exe`, `.bat`, `.js` and `.jar`.
+* *Save As…* saves the selected files.
+* *Save All…* saves all files into a folder.
+
+[[redaction]]
+=== Redact Text and Areas
+
+Removes text or rectangular areas for good.
+
+Open the redaction dialog of a page. There you mark areas with the mouse or search for text.
+
+* To mark small text exactly, zoom in. Zooming and moving work as in the <<zoom,preview>>.
+* *Undo* or Ctrl+Z takes back the last change of the marked areas.
+
+The help button of the dialog explains the details.
+
+*How it works:* Each affected page is rendered into an image. The areas are painted over, black by default, and the page is replaced by this image. The redacted content is really removed, not just covered. This also holds for every other text of this page. Pages without redacted areas stay unchanged.
+
+The image is rendered like the page in the redaction dialog: what you see there is the result. Other PDF programs may show some pages slightly differently, mostly because of <<page-to-image,print effects>>. If a redacted page uses such effects, the program says so afterwards. Check the redacted pages before saving. Until then the file is not changed.
+
+On redacted pages, text can no longer be selected or searched. Annotations such as links, comments and form fields are dropped.
+
+Pages with JPEG 2000 images can't be redacted, for the same reason as in <<page-to-image>>. The program says so before you mark areas.
+
+[IMPORTANT%unbreakable]
+====
+Redaction cleans only the *content of the pages*. The following is *not* removed. Check it yourself before you pass a redacted document on:
+
+* Bookmarks, document information such as title and author, and XMP metadata.
+* Attached files. An e-invoice is recognized: the program asks what shall happen to it.
+* Values of form fields, because they are stored outside the pages.
+
+The text search finds only real text, not text in images as on scanned pages. Mark such areas by hand.
+====
+
+[[page-to-image]]
+=== Convert Page to a single Image
+
+The page is replaced by an image of it. This also removes hidden objects, for example text or images that are still in the document after a failed redaction.
+
+* Pages with JPEG 2000 images are not converted. The program can't decode these images, they would be empty in the picture. This also holds for *All Pages to Images*.
+* Pages with print effects are converted, but the program warns. Print effects are overprinting, knockout groups and blend modes. Other PDF programs may show such pages differently from the image.
+
+[[export-images]]
+=== Export Embedded Images
+
+Shows the embedded images and exports them. Some PDF programs split images into fragments. This tool can put them together into one image again.
+
+[[qr-codes]]
+=== Find QR Codes
+
+The QR code button beside the page preview searches the current page. *Search all pages* in its dialog searches the whole document.
+
+Codes are found in pictures, also in scans, and in drawings. They are marked on the page. The content is shown as plain text and can be copied. Links are never opened.
+
+A payment code, the "GiroCode" as defined in EPC069-12, is broken down and checked. If the PDF is an e-invoice, the program compares IBAN, amount and remittance information with the data of the invoice. It compares the remittance information only if the invoice has one. Differences are shown as a warning, because the code may have been replaced. A match doesn't prove that the invoice is genuine.
+
+Barcodes are not searched. Other payment codes such as the Swiss QR-bill are shown as text.
+
+[[pdf-standards]]
+=== PDF Standards
+Many companies and authorities ask for PDFs that stay readable for years, are fit for printing or are accessible for people with disabilities. Such requirements are met by _PDF standards_, see the table in <<appendix-pdf-standards,Appendix: PDF Standards>>. A PDF states which standard it follows. The program shows it beside the page count.
+
+==== Change the Standard
+The *PDF Standard…* button opens a dialog with the available standards. For each one it says in plain words what is changed. With a warning sign it shows what is lost or can't be fixed. Nothing is changed before you confirm.
+
+Not every document can be converted. The program automatically repairs what can be repaired. Some documents can't be brought into a standard, though. The check result says what is missing.
+
+If "**none**" is set, the document is a plain PDF afterwards. An e-invoice is then no longer a valid e-invoice.
+
+==== Keep the Standard
+If a document follows a standard, the program protects it from changes that would break the standard. Passwords and appending documents that don't follow the standard are then disabled. Before splitting, it warns, because the parts are no longer PDF/A.
+
+If a loaded document has defects a repair can fix, a dialog lists them with the planned changes. Nothing is changed until you click *Repair*.
+
+==== Repair
+The same repair is used everywhere:
+
+* in the dialog when loading,
+* in the result of *Validate PDF/A*,
+* in the result after changing the standard. There it is offered only if defects remain. The button disappears when there are none left.
+
+The dialog when loading can be closed. You then start the repair later from *Validate PDF/A*.
+
+The repair removes content the standard forbids, embeds missing fonts, and corrects the color profile and the metadata.
+
+A document that declares level a gets the formal structure of <<tagging,level a>>.
+
+The repair never changes the standard on its own. An example: a PDF/A-1 or PDF/A-2 document has attachments that only PDF/A-3 allows. Then the program asks whether to switch to PDF/A-3b so the attachments stay.
+
+[[tagging]]
+==== Level a (Tagged)
+Level a requires a logical structure. Only the program that made the document can describe it correctly. If a document has no structure, the program adds a *formal* structure:
+
+* one section per page, named "Page 1", "Page 2" and so on in the language of the program,
+* the content of the page as one paragraph.
+
+This meets the standard. A screen reader gets no headings, lists, tables or image descriptions, though.
+
+A document that already has a structure is never changed. The formal structure is also added by
+
+* the repair of a document that declares level a,
+* choosing the same level again in *PDF Standard…*.
+
+If the document has another standard, the program asks whether it may switch.
+
+[[standard-notes]]
+==== More Notes
+* *Invoices:* An e-invoice needs PDF/A-3. If the document has another standard, *Repair* in the *E-Invoice* tab and `--attachInvoice` ask whether they may switch. The conformance letter is kept: a becomes PDF/A-3a, u becomes PDF/A-3u, every other standard becomes PDF/A-3b. If the document can't be converted, nothing is changed.
+* *Compression:* PDF/A-1, PDF/X-1a and PDF/X-3 forbid compression. For these standards the *Compression* option is switched off and disabled. The program says so.
+* *Document information:* Title, author and so on are stored in two places in the file. The archiving standards require both to be the same. The program therefore writes both.
+
+=== Fonts
+_Fonts > Show Fonts…_ lists the fonts of the document.
+
+* *Replace…* in this dialog: A selected font can be replaced by one of the bundled fonts. The best match is proposed. The text keeps its characters but uses the new font.
+* *Missing fonts:* If a PDF standard requires embedded fonts, missing ones are embedded. A similar bundled font is used for this, e.g. Arimo for Arial. Fonts without a metric-compatible replacement such as Calibri look slightly different afterwards. The font Symbol is replaced by Symbol Neu Euro.
++
+Other symbol fonts such as Wingdings and ZapfDingbats, unusual fonts and characters the replacement doesn't have, e.g. Chinese ones, can't be replaced. The program reports them and leaves the document unchanged.
+* *Own fonts:* *Fonts > Manage Fonts…* imports TrueType files with the extension `.ttf`. They can then be used like the bundled ones.
++
+Not usable are fonts with PostScript outlines, that is OpenType/CFF, font collections with the extension `.ttc` and fonts that forbid embedding. If a font lacks characters of the text, it is refused. The message lists the missing characters.
+* *Merge Duplicates…* in this dialog: Fonts that are there several times, e.g. one copy per page, are merged. This makes the file smaller. Fonts that differ so much that the text would change stay separate.
+
+[[inspector]]
+=== PDF Inspector
+The PDF Inspector shows all objects of the document as they are in the PDF: dictionaries, arrays, streams and their values, and changes them. Open it with _File > Inspect…_ or Ctrl+I. It opens in its own window and follows the document of its window: changes are shown after a moment, with the same object selected.
+
+* *Structure* shows the objects as a tree, starting at the trailer: e.g. _Root > Pages > Kids > [0]_ for the first page. Each line shows the key, the type and size or the value, and for a numbered object its number, e.g. `12 0 R`. A reference back to an object further up is marked "(refers back up)" and isn't opened again.
+* *Objects* lists all numbered objects by number, with type, their way from the trailer and how many objects refer to them. Objects that can't be reached from the trailer are listed too, e.g. those left over from earlier versions of the file. They are left out when the document is written; the status line counts them.
+* *Search* (Ctrl+F) finds objects by number, key or value, e.g. `12`, `Watermark` or a text in a string. It applies to both views: _Objects_ lists the matching ones, _Structure_ shows them in bold with the way to them from the trailer. Matching objects that can't be reached from the trailer are only listed in _Objects_.
+
+On the right, the selected object is shown with its number, type and way from the trailer:
+
+* *Entries* lists the keys or elements with type and value. A double-click opens the entry, a reference opens the object it refers to.
+* For a stream, *Text*, *XML*, *Image* and *Hex* show its data, decoded, as far as they fit the kind of data. _XML_ indents XML data, e.g. the XMP metadata. _Export…_ writes the data into a file: decoded, images in JPEG or JPEG 2000 as they are.
+* *Used by* lists the objects that refer to the selected one, with the place in them. A double-click opens such an object.
+
+Selecting a page dictionary also shows that page in the window.
+
+==== Change Objects
+The buttons above the entries change the selected object:
+
+* *Edit…* (F2, or a double-click on a simple value) changes key, type and value of an entry. A name is typed without slash, a string as text or as bytes in hex in angle brackets, e.g. `<48656C6C6F>`, a reference as `12 0 R`. A value that doesn't fit the type, e.g. a letter in an integer, is refused with the reason. An array or dictionary keeps its content unless you choose another type. Its elements are changed one by one: a double-click opens it.
+* *Add…* adds an entry to a dictionary, or an element to an array after the selected one. A new dictionary or array starts empty.
+* *Delete* (Del) removes the entry. An object it refers to stays in the file.
+* *Up* and *Down* move an element of an array.
+* *Delete Object…* removes all references to a numbered object. When the document is written, the object is left out.
+* *Edit Text…* changes the data of a stream as text, e.g. the XMP metadata. *Replace…* takes the data from a file; a JPEG or JPEG 2000 image is stored as it is, other data compressed. Entries such as `/Width` stay as they are: they must fit the new data.
+
+A right click on an object in the tree or the list shows its page (also the page of an annotation), copies its number, or deletes it.
+
+The dialogs say what a change does, e.g. that a value replaces a reference, that another entry with the same key is replaced, or that changing `/Filter` of a stream doesn't change its data. For a signed document, the inspector says that each change breaks the signature.
+
+A change counts like any other in the window: the window shows unsaved changes, the pages are drawn again, and _Save As…_ writes it. *Undo* (Ctrl+Z) and *Redo* (Ctrl+Y) take changes of the inspector back and do them again, as long as the window has the same document.
+
+NOTE: The numbers are those the objects have at the moment. When the program has written the document, e.g. for a check, PDFBox has numbered the objects anew; then they can differ from the numbers in the file on disk.
 
 [[e-invoices]]
 == E-Invoices
@@ -426,8 +410,6 @@ If there is a contact with this name and without a label already, the program as
 * The document is not encrypted there, because an e-invoice must not be.
 
 ==== Invoices and Other Functions
-* An e-invoice needs PDF/A-3. *Repair* and `--attachInvoice` convert the document if needed, see <<standard-notes,PDF Standards: More Notes>>. If it can't be converted, nothing is changed. The *Attachments* tab attaches the invoice as it is.
-* To create the visible invoice too, use the <<wizards,e-invoice wizard>>.
 * When merging, the invoice is kept. If both documents have one, the one of the first is kept. When splitting, it stays in the first part only.
 * Redaction doesn't touch the invoice data, confidential data can remain in it. The program therefore asks what shall happen.
 * A document with an invoice must not be encrypted, otherwise it is no longer a valid e-invoice.
@@ -467,7 +449,7 @@ The profile BT-24 defines which data an invoice contains. The wizard offers all 
 As far as we know, as of November 2026 and without legal advice:
 
 * In Germany, Minimum and Basic WL don't count as e-invoices in B2B from 2026.
-* The French obligation that starts on 1 September 2026 requires invoices according to EN 16931.
+* The French obligation that started on 1 September 2026 requires invoices according to EN 16931.
 * Other countries require their own XML formats, not a hybrid PDF.
 
 *Versions*
@@ -479,18 +461,9 @@ As far as we know, as of November 2026 and without legal advice:
 
 [[invoice-manager]]
 == Invoice Manager
-The Invoice Manager has its own entry in the start menu; in the Toolbox, the *Invoice Manager* card opens it. It keeps all documents of a business in one folder:
+The Invoice Manager has its own entry in the start menu; in the Toolbox, the *Invoice Manager* card opens it. It manages the invoices, received invoices, letters, contacts, payments and templates of a business. Everything is in the folder of the business, see <<business-folder>>.
 
-* the invoices under `invoices/<year>/`,
-* the received invoices under `received/<year>/`,
-* the <<drafts,drafts>> of invoices that aren't finished yet under `drafts/`,
-* the letters under `letters/<year>/`, the files with all letters of a <<contacts-mail-merge,mail merge letter>> under `letters/mailmerge/`,
-* the templates,
-* the address book in `contacts.json`,
-* the settings with your own data, the reminder levels and the recurring invoices in `business.json`,
-* the payments, the reminders sent and the day of the last e-mail per document in `ledger.json`.
-
-What was read from the invoices is cached in `.invoice-cache.json` and `.received-cache.json` in the folder, so only new and changed files are read again.
+The Invoice Manager and the Toolbox windows run as one program. It ends when its last window is closed.
 
 [[first-invoice]]
 === Your First Invoice, Step by Step
@@ -512,21 +485,6 @@ The *Business* menu also offers:
 * *Open Business…* opens the folder of a business that is not in the list.
 * *Back Up…* writes all files of the business into a ZIP file. If one of them can't be read, no backup is made, and the program gives the reason.
 * *Close Business* closes it. It stays in the list so you can open it again.
-
-*Options > Language* sets the language of the program, as in the Toolbox windows.
-
-=== One Program, Several Windows
-The Invoice Manager and the Toolbox windows run as one program. If you start the one while the other is open, its window opens in that program. The program ends when its last window is closed.
-
-Files another program or the file manager adds to or changes in the folder are found within a few seconds. *F5* reads everything again at once.
-
-Subfolders and files can also be symbolic links (folders on Windows also junctions), e.g. to another drive. What is there counts as if it were in the folder itself, and it is in the backup as well.
-
-On Linux, a saved file belongs to you and your group. It gets the permissions the system gives new files (`umask`). This is also the case if it replaces an existing file: the permissions of that file are not taken over. The settings and *Private* are in the folder `.ardenner` in your home folder. Only your own account can read these files.
-
-If the folder of the business is missing, e.g. because a drive isn't connected, the Invoice Manager tells you and still shows what it read last. Nothing can be saved in the business meanwhile. When the folder is back, everything is read again. If it is already missing when the program starts, open the business later with *Try Again* in the message. If you moved the folder, open the business in its new place with *Open Business…*.
-
-If only a part can't be read, e.g. a subfolder or a damaged file, the Invoice Manager names it with the reason and still shows what it read of it before.
 
 === Making Invoices and Letters
 New invoices and letters are made with the wizards, with *New Invoice…* and *New Letter…* at the top right of the window. An invoice gets the next number of the business and is stored under this number, a letter under its date, recipient and subject. Both always go to the business you started them in, even if another one is open by then.
@@ -557,27 +515,6 @@ The line above the buttons names what is missing or wrong in a step, e.g. an unk
 
 *Finish* files the invoice in the business. This uses up its number. In the *Invoices* tab it is then selected, e.g. for *E-mail…*. If another invoice has got its number meanwhile, e.g. from a second wizard, *Finish* offers the next free one and generates the invoice again with it.
 
-[[drafts]]
-==== Drafts
-You can save an invoice that isn't finished yet as a draft and go on with it later. The program asks for this when you close the wizard and have already entered data: *Save as Draft* keeps the invoice, *Discard* deletes it, *Don't Close* takes you back.
-
-If there are drafts, *Drafts…* with their number is at the top right of the Invoice Manager. The list shows when a draft was saved, its customer, the gross amount and the number. *Continue* or a double-click opens it, *Delete* or the Delete key deletes it.
-
-* A draft uses up no number. When you open it again, the invoice gets today's date and the next free number, and the due date moves with them. A message names what has changed. If you entered the date or the number yourself, they stay.
-* Input that can't be read, e.g. a wrong date, is not saved in the draft. The question names it.
-* When the invoice is finished, its draft is deleted. If it has meanwhile been changed elsewhere, e.g. on another computer, it is kept and the program tells you so.
-* Drafts are in the folder `drafts` of the business and are part of the backup. A template or an existing PDF is not in it, the draft only remembers which file it is.
-* There are no drafts for letters.
-
-[[all-fields]]
-==== All Fields
-*All Fields* is for experts. The button is below the steps, from the *Seller* step on. It shows all values of the e-invoice XML as a table with their business term of EN 16931. This includes values without a field in the steps, e.g. from an XML file the wizard started with.
-
-* Values and attributes can be changed and values removed. A change applies at once. The other steps show it, and the sums are calculated again.
-* *Filter* shows only the values whose business term, path or value contains the text.
-* Below the table is the description of the selected value from the specification.
-* There is nothing to confirm. *Close* ends the dialog.
-
 [[parties]]
 ==== Seller and Buyer
 Seller and buyer come from the open business of the <<invoice-manager,Invoice Manager>>. In *From business* you choose
@@ -585,7 +522,7 @@ Seller and buyer come from the open business of the <<invoice-manager,Invoice Ma
 * in the *Seller* step an entry of its own data,
 * in the *Buyer* step one of its contacts.
 
-*Manage…* changes the entries of the business. If you change the seller or the buyer of the invoice, *Save* stores the values in the business. They go into the entry with this name or into a new entry. A new contact gets the next customer number. Label, payment defaults and text templates of an entry are kept, and so is its customer number if the invoice has none. If the entry has meanwhile been changed elsewhere too, e.g. on another computer, the program asks which version you want to keep. The invoice gets that version too.
+*Manage…* changes the entries of the business. If you change the seller or the buyer of the invoice, *Save* stores the values in the business. They go into the entry with this name or into a new entry. A new contact gets the next customer number. Label, payment defaults and text templates of an entry are kept, and so is its customer number if the invoice has none.
 
 Beside the businesses, *Private* is always offered, also before you have made a business. *Private* holds only your private data and contacts. Invoices can't be filed in it. A new business can copy its data with *Copy an existing business*.
 
@@ -651,6 +588,16 @@ In the table of the items, Enter instead ends editing a description. A new line 
 
 The line breaks are stored in the XML and printed.
 
+[[blank-page]]
+==== Without Letterhead
+For an invoice without letterhead you choose the paper in the first step: A3, A4, A5, Letter or Legal, in portrait or landscape orientation. It is the <<paper-size,paper size>> of the layout.
+
+* The choice is stored in the layout at once, and all elements are carried over. On A5, the font and the table columns get smaller, to 80 %.
+* A page in landscape is lower. An invoice therefore needs a second page sooner.
+* The name of the seller is at the top, contact and tax numbers are in the footer. The following pages are empty, too.
+* To the right of the address are the number, the date and the other details of the invoice, below the sums the bank account.
+* The page and its layout are the template `blank.pdf` in the folder `.ardenner/templates` of your user folder. The layout can be edited and is used again for the next invoice. If you delete the file, the original layout is made again. *Reset to preset* in the layout editor also offers the original layout of the paper size.
+
 ==== PDF/A Level
 A generated invoice is PDF/A-3. The level is
 
@@ -660,15 +607,25 @@ A generated invoice is PDF/A-3. The level is
 
 It is chosen in the *Review* step and remembered. On the command line `--pdfaLevel` sets it. The generated invoice has no logical structure of its own and therefore no support for screen readers. The tags of the template are removed.
 
-[[blank-page]]
-==== Without Letterhead
-For an invoice without letterhead you choose the paper in the first step: A3, A4, A5, Letter or Legal, in portrait or landscape orientation. It is the <<paper-size,paper size>> of the layout.
+[[drafts]]
+==== Drafts
+You can save an invoice that isn't finished yet as a draft and go on with it later. The program asks for this when you close the wizard and have already entered data: *Save as Draft* keeps the invoice, *Discard* deletes it, *Don't Close* takes you back.
 
-* The choice is stored in the layout at once, and all elements are carried over. On A5, the font and the table columns get smaller, to 80 %.
-* A page in landscape is lower. An invoice therefore needs a second page sooner.
-* The name of the seller is at the top, contact and tax numbers are in the footer. The following pages are empty, too.
-* To the right of the address are invoice number and invoice date, also delivery date, service period, due date and buyer reference if the invoice has them. Below the sums is the bank account with the payment reference, before it the VAT note and the VAT ID of the buyer if there are any.
-* The page and its layout are the template `blank.pdf` in the folder `.ardenner/templates` of your user folder. The layout can be edited and is used again for the next invoice. If you delete the file, the original layout is made again. *Reset to preset* in the layout editor also offers the original layout of the paper size.
+If there are drafts, *Drafts…* with their number is at the top right of the Invoice Manager. The list shows when a draft was saved, its customer, the gross amount and the number. *Continue* or a double-click opens it, *Delete* or the Delete key deletes it.
+
+* A draft uses up no number. When you open it again, the invoice gets today's date and the next free number, and the due date moves with them. A message names what has changed. If you entered the date or the number yourself, they stay.
+* Input that can't be read, e.g. a wrong date, is not saved in the draft. The question names it.
+* When the invoice is finished, its draft is deleted.
+* Drafts are in the folder `drafts` of the business and are part of the backup. A template or an existing PDF is not in it, the draft only remembers which file it is.
+* There are no drafts for letters.
+
+[[all-fields]]
+==== All Fields
+*All Fields* is for experts. The button is below the steps, from the *Seller* step on. It shows all values of the e-invoice XML as a table with their business term of EN 16931. This includes values without a field in the steps, e.g. from an XML file the wizard started with.
+
+* Values and attributes can be changed and values removed. A change applies at once. The other steps show it, and the sums are calculated again.
+* *Filter* shows only the values whose business term, path or value contains the text.
+* Below the table is the description of the selected value from the specification.
 
 [[overview]]
 === Overview
@@ -691,47 +648,13 @@ A click on a box shows the invoices it counts. Enter or the space bar does the s
 
 Credit notes count negative. Input VAT is not included. If a customer deducts a <<discounts,cash discount>>, the VAT goes down in the month they pay. With *On invoicing (Soll)* the table doesn't show this.
 
-[[invoice-overview]]
-=== Invoices and Their Files
-The *Invoices* and *Received* tabs show what is in the folder of the business: *Invoices* the files in `invoices`, *Received* those in `received`, each with all subfolders. Invoices you copy there yourself are listed too. This section describes which files are recognized as invoices, which files belong together and what the sums include.
-
-*What is recognized as an invoice:*
-
-* PDF files with attached invoice data: ZUGFeRD 1 and 2, Factur-X and XRechnung in CII,
-* XML invoices in CII and in UBL, as XRechnung uses it,
-* PDF files whose data you <<typed-invoices,entered yourself>>.
-
-*Several files, one invoice:* An invoice can consist of several files, for example the PDF, its XML and a delivery note. In the list it is one row. The arrow before the number or the right arrow key shows its files.
-
-* Files with invoice data belong together if the seller and the invoice number are the same. The list shows the data of the XML file if there is one, otherwise those of the PDF.
-* A file without invoice data belongs to an invoice if
-** it is in the same folder and has the same name as a file of the invoice, e.g. `RE-1.pdf` beside `RE-1.xml`, or
-** its name starts with the name of such a file, and the invoice number is in that name, e.g. `Lumi RE-1 delivery note.pdf` beside `Lumi RE-1.xml`, or
-** its name or that of its folder starts with the invoice number, e.g. `RE-1 delivery note.pdf` or `RE-1/attachment.pdf`.
-
-*Files with a problem* are listed with a note and don't count in the sums:
-
-* PDF and XML files without invoice data that belong to no invoice,
-* files that can't be read because they are damaged or protected by a password,
-* invoices whose files differ in date, gross amount or currency. They have no status either until the files are the same.
-
-The overview and the export say how many there are. If a file could not be read only for a moment, e.g. because another program had locked it, the Invoice Manager reads it again by itself a little later.
-
-*The sums* below the list are those of the invoices shown: number, net, gross and what is open, separately for each currency.
-
-* *Gross* is the total with VAT, BT-112, not the amount due. A prepayment doesn't change it.
-* *Open* starts from the amount due, BT-115. A prepayment stated in the invoice is already deducted there. If there is nothing to pay, the invoice counts as paid.
-* Credit notes count negative.
-
-The <<folder-import,import from a folder>> recognizes invoices and groups files by the same rules. It leaves out PDF and XML files without invoice data that belong to no invoice.
-
 === Invoices
 The *Invoices* tab shows the invoices the business issued, one row per invoice, see <<invoice-overview>>. The status is open, partly paid, overdue, paid, cancelled or credit note. *Reminded* shows the last reminder level and its date.
 
 * The search field finds invoices by number, customer, customer number, file name or gross amount. *Ctrl+F* jumps into it, *Esc* clears it.
 * The filters choose a year and a status, e.g. _Reminder due_ or _Recurring_.
 * A double-click opens the PDF of an invoice in a new Toolbox window. An invoice that consists of an XML file only opens in a <<xml-invoices,window of its own>>.
-* The actions on the selected invoice are above the list and in the context menu of a row. *More* holds the rarer ones.
+* The actions on the selected invoice are above the list and in the context menu of a row. *More* holds the rarer ones. *Open Containing Folder* opens the folder of the file in the file manager.
 * The *Last Payment* column shows the date of the last payment noted, also for a partial payment. A click on the column header sorts by it, invoices without a payment come last.
 * A right-click on the column headers hides and shows columns, as in the other invoice lists. The *Currency* column only appears if the invoices have different currencies.
 
@@ -739,7 +662,7 @@ The *Invoices* tab shows the invoices the business issued, one row per invoice, 
 ==== Payments
 *Paid…* notes that the open amount was paid. You enter the day of the payment, today is filled in. If the customer deducted a <<discounts,cash discount>>, tick it. The dialog offers it as long as the day of the payment is in time, and names the amount.
 
-*Payments…* lists the payments of the selected invoice and records a new one with date, amount and note. The open amount is filled in first. A wrong payment is removed there. If a payment has meanwhile been recorded elsewhere, e.g. on another computer, the dialog shows it before it saves yours.
+*Payments…* lists the payments of the selected invoice and records a new one with date, amount and note. The open amount is filled in first. A wrong payment is removed there.
 
 If a customer pays the amount less the cash discount in time, the invoice counts as paid. It makes no difference whether you enter the payment yourself or a bank statement contains it. If it comes too late, the rest stays open.
 
@@ -764,7 +687,7 @@ The address comes from the contacts. If no contact fits or it has none, the prog
 
 The e-mail isn't stored in the business, it is only in your e-mail program. The *E-mail created* column shows when you last opened one with the document. The program can't see whether it was sent.
 
-*Which e-mail program:* The e-mail is handed over as a temporary file with the extension `.eml`. Your system opens it with the program that is set for such files. Files older than a week are deleted with the next *E-mail…*. *Test…* in *Settings > Letters & E-mail* opens a test e-mail with a test PDF to your own address. Use it to check that the recipient, subject, text and attachment arrive.
+*Which e-mail program:* The e-mail is handed over as a temporary file with the extension `.eml`. Your system opens it with the program that is set for such files. *Test…* in *Settings > Letters & E-mail* opens a test e-mail with a test PDF to your own address. Use it to check that the recipient, subject, text and attachment arrive.
 
 *Mail link:* If something is missing there, or if you write your e-mails in the browser, choose *Open e-mails with a mail link*. The default program for e-mails opens then. A mail link can't attach files, so you do that there yourself. Choose *Attach file*, and paste the path of the PDF from the clipboard as file name (Ctrl+V). Or drag the PDF from its folder into the e-mail. *Folder* in the message opens it. Some e-mail programs also accept the PDF with Ctrl+V directly in the e-mail. The program also uses the mail link if the `.eml` file can't be opened. *Test…* opens the test e-mail the way that is chosen at the moment, even before you save.
 
@@ -786,13 +709,11 @@ The texts follow the same rules as the texts of the templates:
 
 The preview on the right of the texts shows the e-mails with made-up values while you type. Below it is what is wrong: unknown fields, fields that only the other kind of e-mail has, a missing bracket, a wrong format, a second comma after the greeting, and an empty subject or text. The places are marked red in the preview. Errors in the language that isn't shown are counted there, too. You can save the texts in spite of errors. A wrong part is then sent as it is written, the other fields are filled.
 
-*Open Containing Folder* opens the folder of the file in the file manager.
-
 ==== New Invoice from This One
 *More > New Invoice from This One…* starts the invoice wizard with the data of the selected invoice. The new invoice gets the next number, today's date and the same number of days until it is due. An invoicing period moves by the months since the old invoice.
 
 ==== Recurring Invoices
-*More > Repeat…* writes the selected invoice again regularly: every month, every three or six months, or every year. When the next one is due, the overview shows it. *Write Next* starts it like *New Invoice from This One*. If you have already saved it as a <<drafts,draft>>, it goes on with the draft. As soon as it is finished, the next date moves on. If it has meanwhile been saved elsewhere, the program asks before it saves yours.
+*More > Repeat…* writes the selected invoice again regularly: every month, every three or six months, or every year. When the next one is due, the overview shows it. *Write Next* starts it like *New Invoice from This One*. If you have already saved it as a <<drafts,draft>>, it goes on with the draft. As soon as it is finished, the next date moves on.
 
 ==== Cancel
 *More > Cancel…* starts the invoice wizard with the data of the selected invoice as a credit note. The credit note refers to the invoice, BT-25, and gets the next number and today's date. As soon as it is saved, the invoice counts as cancelled. A credit note for part of the amount reduces what is open.
@@ -804,7 +725,7 @@ The preview on the right of the texts shows the e-mails with made-up values whil
 * the invoice number as our reference,
 * subject and text of the next reminder level.
 
-As soon as the letter is saved, the reminder is recorded. If a reminder for the invoice has meanwhile been recorded elsewhere, the program asks first. The payments dialog lists the reminders sent with their letters. *Remove Reminder…* removes the selected one, e.g. one written for the wrong invoice. If you want, it also deletes its letter. A letter belongs to a reminder if its our reference is the invoice number and its date is the date of the reminder.
+As soon as the letter is saved, the reminder is recorded. The payments dialog lists the reminders sent with their letters. *Remove Reminder…* removes the selected one, e.g. one written for the wrong invoice. If you want, it also deletes its letter. A letter belongs to a reminder if its our reference is the invoice number and its date is the date of the reminder.
 
 *Reminder levels:* The levels are in *Settings > Payment Reminders*. Each level has
 
@@ -880,7 +801,7 @@ The *Letters* tab shows the letters of the business, also the reminders. For eac
 * A double-click opens a letter. The context menu also offers *Open Containing Folder* and, for a reminder, *Show Invoice*.
 * *E-mail…* opens an e-mail with the selected letter in your e-mail program, see <<email,E-mail>>.
 * *Edit…* opens the selected letter with its template in the letter window. This is only possible for letters made by Ardenner. With *Finish* you choose what happens to the stored letter:
-** *Replace* overwrites it. The file keeps its name, even if the date or subject has changed. If the letter of a reminder has a new date, the reminder gets it too. If the letter has meanwhile been changed elsewhere, e.g. on another computer, the program tells you, because those changes are lost too when you replace it.
+** *Replace* overwrites it. The file keeps its name, even if the date or subject has changed. If the letter of a reminder has a new date, the reminder gets it too.
 ** *Save as New Letter* leaves it as it is and stores the changed letter beside it. This is the right choice if the old letter was already sent.
 * *Delete* or the Delete key deletes the selected letter with its file `name.letter.json`. For the letter of a reminder you choose whether the reminder is removed too. Removing it is proposed.
 
@@ -897,7 +818,7 @@ The *Contacts* tab shows the address book with a search and what is open per cus
 
 * Each contact is a row. At first all are checked. *Customers* checks only the contacts that already got an invoice.
 * The name, form of address, address and customer number of the contacts fill the recipient by themselves.
-* The sender is an identity of this business. The one of the last invoice is proposed.
+* The sender is an entry of this business's own data. The one of the last invoice is proposed.
 * The first letter template of the business without a password is proposed, else the empty page. General templates have no recipient and can't be used here.
 * You type the subject and the text as inputs, as in the mail merge. They can contain fields such as `+{recipient.name}+`.
 * Each letter is stored in the business like a single letter, under its date, recipient and subject. It is in the *Letters* tab and in the *History* of the contact, and *Edit…* changes it. To send it by e-mail, use *E-mail…* there.
@@ -905,8 +826,6 @@ The *Contacts* tab shows the address book with a search and what is open per cus
 * All letters are in the language you choose in the dialog, also those to contacts with another language.
 
 A double-click on a contact opens the address book with this contact for editing. *Edit Contacts…* opens it with the first contact.
-
-*Save* doesn't overwrite contacts that were changed elsewhere meanwhile, e.g. on another computer. If you changed the same contact too, the program asks which version you want to keep. *Edit Own Data…* in the settings works the same way.
 
 *Copy from Other Business…* copies a contact of another business without its customer number. A contact with the same name and label is updated. A new contact gets the next customer number of this business.
 
@@ -944,9 +863,73 @@ The *Settings* tab is divided into sections, you switch between them at the top:
 
 Changes are stored only with *Save*, those of all sections together. Until then they are kept, and the *Settings* tab is marked. A dot behind the name of a section shows that something is changed there, a red icon in front of it that a value is wrong there. *Discard Changes* shows the saved settings again. Before the business is closed or another one is opened, the Invoice Manager asks what shall happen to unsaved changes. Your own data, the e-mail texts and the own certificates have dialogs of their own, which save at once.
 
-*Save* doesn't overwrite settings that were changed elsewhere meanwhile, e.g. on another computer, unless you changed the same setting. The e-mail texts work the same way.
+[[business-folder]]
+=== Folders and Files
+The business keeps its documents in its folder:
 
-=== Deleting
+* the invoices under `invoices/<year>/`,
+* the received invoices under `received/<year>/`,
+* the <<drafts,drafts>> of invoices that aren't finished yet under `drafts/`,
+* the letters under `letters/<year>/`, the files with all letters of a <<contacts-mail-merge,mail merge letter>> under `letters/mailmerge/`,
+* the templates,
+* the address book in `contacts.json`,
+* the settings with your own data, the reminder levels and the recurring invoices in `business.json`,
+* the payments, the reminders sent and the day of the last e-mail per document in `ledger.json`.
+
+Files another program or the file manager adds to or changes in the folder are found within a few seconds. *F5* reads everything again at once. Symbolic links, on Windows also junctions, count as if their target were in the folder itself. It is in the backup as well.
+
+The settings of the program and *Private* are in the folder `.ardenner` in your home folder. On Linux, only your own account can read them.
+
+==== Missing Folders and Files
+If the folder of the business is missing, e.g. because a drive isn't connected, the Invoice Manager tells you and still shows what it read last. Nothing can be saved in the business meanwhile. When the folder is back, everything is read again. If it is already missing when the program starts, open the business later with *Try Again* in the message. If you moved the folder, open the business in its new place with *Open Business…*.
+
+If only a part can't be read, e.g. a subfolder or a damaged file, the Invoice Manager names it with the reason and still shows what it read of it before.
+
+[[changed-elsewhere]]
+==== Changes Made Elsewhere
+A business can change while you work on it, e.g. on another computer that uses the same folder. This is what the program does then:
+
+* *Own data and contacts:* If you changed the same entry, it asks which version you want to keep. An invoice then gets that version too.
+* *Settings and e-mail texts:* The changes are kept. Only if you changed the same setting, yours replaces the other one without asking.
+* *Payments, reminders and recurring invoices:* It shows the new payment, or asks before it saves yours.
+* *Letters and templates:* It tells you before you replace the file. You can save your version as a new letter or under another name instead.
+* *Drafts:* A changed draft is kept, even if you finish the invoice.
+
+[[invoice-overview]]
+==== Invoices and Their Files
+The *Invoices* and *Received* tabs show what is in the folder of the business: *Invoices* the files in `invoices`, *Received* those in `received`, each with all subfolders. Invoices you copy there yourself are listed too. This section describes which files are recognized as invoices, which files belong together and what the sums include.
+
+*What is recognized as an invoice:*
+
+* PDF files with attached invoice data: ZUGFeRD 1 and 2, Factur-X and XRechnung in CII,
+* XML invoices in CII and in UBL, as XRechnung uses it,
+* PDF files whose data you <<typed-invoices,entered yourself>>.
+
+*Several files, one invoice:* An invoice can consist of several files, for example the PDF, its XML and a delivery note. In the list it is one row. The arrow before the number or the right arrow key shows its files.
+
+* Files with invoice data belong together if the seller and the invoice number are the same. The list shows the data of the XML file if there is one, otherwise those of the PDF.
+* A file without invoice data belongs to an invoice if
+** it is in the same folder and has the same name as a file of the invoice, e.g. `RE-1.pdf` beside `RE-1.xml`, or
+** its name starts with the name of such a file, and the invoice number is in that name, e.g. `Lumi RE-1 delivery note.pdf` beside `Lumi RE-1.xml`, or
+** its name or that of its folder starts with the invoice number, e.g. `RE-1 delivery note.pdf` or `RE-1/attachment.pdf`.
+
+*Files with a problem* are listed with a note and don't count in the sums:
+
+* PDF and XML files without invoice data that belong to no invoice,
+* files that can't be read because they are damaged or protected by a password,
+* invoices whose files differ in date, gross amount or currency. They have no status either until the files are the same.
+
+The overview and the export say how many there are. If a file could not be read only for a moment, e.g. because another program had locked it, the Invoice Manager reads it again by itself a little later.
+
+*The sums* below the list are those of the invoices shown: number, net, gross and what is open, separately for each currency.
+
+* *Gross* is the total with VAT, BT-112, not the amount due. A prepayment doesn't change it.
+* *Open* starts from the amount due, BT-115. A prepayment stated in the invoice is already deducted there. If there is nothing to pay, the invoice counts as paid.
+* Credit notes count negative.
+
+The <<folder-import,import from a folder>> recognizes invoices and groups files by the same rules. It leaves out PDF and XML files without invoice data that belong to no invoice.
+
+==== Deleting
 Deleted files go to the recycle bin of the system where there is one. Otherwise they are deleted for good, and the question before says so.
 
 Issued invoices can't be deleted. A wrong invoice is cancelled with a credit note, see *More > Cancel…*.
@@ -1024,6 +1007,57 @@ A value that doesn't fit into its region is printed smaller, e.g. the return add
 
 Long numbers in the table of the items are printed smaller, too. In the text area a long value goes on in the next line, e.g. a long payment reference.
 
+==== Layout Editor
+*New Template…*, *Open Template…* or a double-click in the list of the *Templates* tab opens the layout editor. In the *Template* step of the wizard, *Edit layout…* does this. The editor shows the pages of the template with the regions drawn on them.
+
+*Edit regions*
+
+* Regions are moved and resized with the mouse.
+* You select several regions with Ctrl+click or by dragging a frame around them from a free spot of the page. They are then moved together.
+* *Group* keeps regions together: dragging one of them later moves the whole group. *Ungroup* in the properties separates them again.
+* Regions snap to the edges and centers of other regions and to *guides*. You drag guides out of the rulers at the edges of the page. To remove one, drag it out of the page. Hold Ctrl while dragging to place something freely. Guides are stored in the template and never printed.
+* Zooming and moving work as in the <<zoom,preview>>.
+
+*Add elements*
+
+* The list of the elements holds the fields of the text area in their order. A field sets font size, alignment, labels and the following pages.
+* A field can be printed several times, for example a VAT ID. *Add* offers it again for this, with a region of its own.
+* *Add* puts a new element where the selected one is. If that was a fixed element, the new one is placed fixed on the page shown. If it was a part of the text area or a text area itself, the new one goes into the text area.
+* If an element is selected, the new one comes right after it. In the text area it becomes the next part, on the page it is placed right below with the same width.
+* A field that can only flow always goes into the text area. A field that can only be fixed always goes onto the page.
+* In the text area each field may be there only once. Items and sums are therefore printed only once.
+
+*Align fields*
+
+* Single-line fields with a label in front that are one below the other with the same left edge are aligned like a table. An example is IBAN and BIC. Their values start after the widest label. *Align values one below the other* in the settings switches this off.
+* *Close the gap if empty* is in the properties of a single-line fixed field. It applies to marked fields that are one below the other with the same left edge and not in a group. If some of them have no value, the others move up into their places. The letter templates have it switched on for references, contact and date.
+* *Turn into a text element* is in the label properties of a fixed field. It puts a text element with the label in its place and switches the label off. Field and text form a group. The fields of an aligned column are turned together. After that, the label can be styled like any text.
+* *Own space before* in the properties of an element of the text area sets the space to the element before it. Otherwise it is 3 mm, and there is no space between consecutive single-line fields. At the top of a page there is never a space.
+
+*Pictures*
+
+* In the properties of a picture you set its rotation and its opacity.
+* *Crop…* chooses the part that is printed. The template keeps the whole picture. For PNG and JPEG the rest is not in the invoice, for a <<svg,vector picture>> it is only hidden.
+* *Resolution* makes the invoice smaller. A picture with more pixels than its printed size needs is reduced to 300, 200, 150 or 100 dpi. The default is the original, and the template always keeps it. <<svg,Imported SVGs>> don't have this setting, they have no resolution.
+* A picture with a fixed place always fits into its region, also when rotated.
+
+*Items and sums*
+
+* In the properties of the items you set the width of the table lines, 0 for no line. You also set the background colors of the header row and of the items there, if you like only for every second item, and how far these colors reach beyond the text.
+* In the properties of the sums you set the line above the total.
+
+*Check and presets*
+
+* *Sample data* fills the page with a made-up invoice. This way you see the effect while working. Messages tell you if a region contains text of the template, leaves the page or is too small for a value.
+* *Reset to preset* replaces all elements by a preset: DIN 5008 form A or B for a letterhead, or *Modern invoice* for a page without letterhead. These presets are for A4. The modern invoice also prints the sender, bank account and tax numbers. Font, following pages and guides are kept.
+* *Fold marks* prints lines at the left edge of page 1 where the letter is folded. According to DIN 5008, for A4 they are at 87 and 192 mm from the top for form A, at 105 and 210 mm for form B. You set their length in mm from the edge of the paper. Most printers leave out the first 4 to 5 mm. When resetting to a preset of DIN 5008, fold marks that are switched on change to its form.
+
+*Save*
+
+* *Save* writes the template. For a new template it asks where.
+* *Save As…* writes it under another name. The folder `Templates` in `Documents/Ardenner` is offered. It is created when a template is chosen or saved for the first time. Afterwards the editor edits the new file. The invoice, letter or mail merge it was opened from uses the new file too.
+* The editor stays open after saving. *Close* ends it and asks if changes are not saved.
+
 [[image-fields]]
 ==== Picture Fields for Logo and Signature
 You add picture fields with *Add > Seller > Logo*, *Sender: Signature* and so on. They have a fixed place or move with the text area like a picture.
@@ -1090,7 +1124,7 @@ The red frame on the left is the part that gets into the PDF. At first it lies t
 After each change the PDF is generated again. If the PDF is right, *Apply* stores it in the layout. *The SVG is not checked*: you decide by looking at the two views.
 
 * *Only the PDF is stored* in the layout, as a picture with the format `pdf`. The SVG is not stored. To change the picture, import the SVG again.
-* Each step may take 2 seconds: reading and drawing with jSVG, and turning it into PDF paths. An SVG that takes longer is suspicious and is not imported. Nothing is ever loaded from other files or addresses.
+* An SVG that takes too long to draw or convert is not imported. Nothing is ever loaded from other files or addresses.
 * The PDF contains what jSVG draws: shapes, lines as their outlines, gradients, opacity and clipping. Text becomes paths. *Filters* such as shadows or blur are drawn by jSVG only. The PDF has the shapes without them.
 * *Crop* only hides the rest of a vector picture in the invoice. Unlike with PNG and JPEG, it is still in the invoice file.
 
@@ -1117,60 +1151,6 @@ Text templates of your own data apply if the text in the invoice is empty. The f
 * What you type into the invoice is never a text template.
 * Text templates don't change an invoice that was read in. There are two exceptions: if you choose an entry of a business's own data as the seller, the text templates apply to all empty texts. If you empty a text yourself, the text template of the matching own data applies to this text.
 * When your own data are updated from an invoice, their text templates are kept.
-
-==== Layout Editor
-*New Template…*, *Open Template…* or a double-click in the list of the *Templates* tab opens the layout editor. In the *Template* step of the wizard, *Edit layout…* does this. The editor shows the pages of the template with the regions drawn on them.
-
-*Edit regions*
-
-* Regions are moved and resized with the mouse.
-* You select several regions with Ctrl+click or by dragging a frame around them from a free spot of the page. They are then moved together.
-* *Group* keeps regions together: dragging one of them later moves the whole group. *Ungroup* in the properties separates them again.
-* Regions snap to the edges and centers of other regions and to *guides*. You drag guides out of the rulers at the edges of the page. To remove one, drag it out of the page. Hold Ctrl while dragging to place something freely. Guides are stored in the template and never printed.
-* Zooming and moving work as in the <<zoom,preview>>.
-
-*Add elements*
-
-* The list of the elements holds the fields of the text area in their order. A field sets font size, alignment, labels and the following pages.
-* A field can be printed several times, for example a VAT ID. *Add* offers it again for this, with a region of its own.
-* *Add* puts a new element where the selected one is. If that was a fixed element, the new one is placed fixed on the page shown. If it was a part of the text area or a text area itself, the new one goes into the text area.
-* If an element is selected, the new one comes right after it. In the text area it becomes the next part, on the page it is placed right below with the same width.
-* A field that can only flow always goes into the text area. A field that can only be fixed always goes onto the page.
-* In the text area each field may be there only once. Items and sums are therefore printed only once.
-
-*Align fields*
-
-* Single-line fields with a label in front that are one below the other with the same left edge are aligned like a table. An example is IBAN and BIC. Their values start after the widest label. *Align values one below the other* in the settings switches this off.
-* *Close the gap if empty* is in the properties of a single-line fixed field. It applies to marked fields that are one below the other with the same left edge and not in a group. If some of them have no value, the others move up into their places. The letter templates have it switched on for references, contact and date.
-* *Turn into a text element* is in the label properties of a fixed field. It puts a text element with the label in its place and switches the label off. Field and text form a group. The fields of an aligned column are turned together. After that, the label can be styled like any text.
-* *Own space before* in the properties of an element of the text area sets the space to the element before it. Otherwise it is 3 mm, and there is no space between consecutive single-line fields. At the top of a page there is never a space.
-
-*Pictures*
-
-* In the properties of a picture you set its rotation and its opacity.
-* *Crop…* chooses the part that is printed. The template keeps the whole picture. For PNG and JPEG the rest is not in the invoice, for a <<svg,vector picture>> it is only hidden.
-* *Resolution* makes the invoice smaller. A picture with more pixels than its printed size needs is reduced to 300, 200, 150 or 100 dpi. The default is the original. <<svg,Imported SVGs>> don't have this setting, they have no resolution.
-** The editor shows how much space the picture takes before and after.
-** It is only reduced if that makes it smaller. The template keeps the original.
-** If several elements show the same picture, the resolution follows the element that needs the most pixels.
-* A picture with a fixed place always fits into its region, also when rotated.
-
-*Items and sums*
-
-* In the properties of the items you set the width of the table lines, 0 for no line. You also set the background colors of the header row and of the items there, if you like only for every second item, and how far these colors reach beyond the text.
-* In the properties of the sums you set the line above the total.
-
-*Check and presets*
-
-* *Sample data* fills the page with a made-up invoice. This way you see the effect while working. Messages tell you if a region contains text of the template, leaves the page or is too small for a value.
-* *Reset to preset* replaces all elements by a preset: DIN 5008 form A or B for a letterhead, or *Modern invoice* for a page without letterhead. These presets are for A4. The modern invoice also prints the sender, bank account and tax numbers. Font, following pages and guides are kept.
-* *Fold marks* prints lines at the left edge of page 1 where the letter is folded. According to DIN 5008, for A4 they are at 87 and 192 mm from the top for form A, at 105 and 210 mm for form B. You set their length in mm from the edge of the paper. Most printers leave out the first 4 to 5 mm. When resetting to a preset of DIN 5008, fold marks that are switched on change to its form.
-
-*Save*
-
-* *Save* writes the template. For a new template it asks where. If the template has meanwhile been changed elsewhere, e.g. on another computer, it asks whether you want to replace it or save yours under another name.
-* *Save As…* writes it under another name. The folder `Templates` in `Documents/Ardenner` is offered. It is created when a template is chosen or saved for the first time. Afterwards the editor edits the new file. The invoice, letter or mail merge it was opened from uses the new file too.
-* The editor stays open after saving. *Close* ends it and asks if changes are not saved.
 
 [[letter]]
 === Letter
@@ -1303,7 +1283,7 @@ _Options > Colored Tabs_ gives each tab its own color. It is off at first. Then 
 
 Some parts of the program need libraries not everyone needs, e.g. reading Excel files in the mail merge (Apache POI, about 17 MB). They are installed as a plugin only when you need them. _Options > Plugins…_ shows the plugins with their status, their libraries and the program versions they work with.
 
-* *Install* downloads the libraries from the repository. Each file is checked against the size and SHA-256 checksum the program brings along. A different file is not installed. The files are in the folder `plugins` of the settings (`~/.ardenner/plugins`). They are checked again when they are loaded.
+* *Install* downloads the libraries from the repository. The program checks each file. A file that isn't the expected one is not installed.
 * *Remove* deletes the plugin and the libraries no other plugin needs. A file in use is deleted at the next start.
 * *Repository* is the address of a Maven repository the files come from. The default is Maven Central. A mirror is possible too, e.g. a Nexus or Artifactory of your company, or a folder as a `file:` address, e.g. for computers without internet. The repository needs the same folder layout as Maven Central. Repositories with a login are not supported yet.
 
@@ -1313,7 +1293,7 @@ Some parts of the program need libraries not everyone needs, e.g. reading Excel 
 For scripts and CI/CD pipelines there is a command line. It opens no window.
 
 * Installed, it is called `Ardenner-cli`: on Windows `Ardenner-cli.exe` in the program folder, on Linux `/opt/ardenner/bin/Ardenner-cli`. It brings its own Java runtime.
-* With the JAR files alone, it needs an installed Java runtime (JRE). Start it in the root folder of the distribution with `java -cp "$(printf %s: lib/*.jar)" com.bw.ardenner.Main`.
+* With the JAR files alone, it needs an installed Java runtime (JRE), version 17 or newer. Start it in the root folder of the distribution with `java -cp "$(printf %s: lib/*.jar)" com.bw.ardenner.Main`.
 
 `-h` lists all options:
 
@@ -1531,7 +1511,6 @@ The options, by task. Most of them have a short form, e.g. `-s` for `--split`.
 * Black out an area on page 1: `--out redacted.pdf --redactArea 1:50,100,200,20 in.pdf`
 * Attach an invoice: `--out invoice.pdf --attachInvoice invoice.xml in.pdf`
 * Print an invoice on a letterhead: `--out invoice.pdf --generateInvoice invoice.xml --template "letterhead - Template.pdf" --pdfaLevel u --language en`
-* The same, with the following pages taken from page 1 of the letterhead: `--out invoice.pdf --generateInvoice invoice.xml --template "letterhead - Template.pdf" --continuation page1`
 * Fee letters for 2027 from an Excel file, one by one and in one file: `--mailMerge Members.xlsx --template Fee.pdf --out Letters --set data.Year=2027 --filePattern "Fee {data.Name}" --combinedFile All --existing overwrite`
 
 *Not available on the command line:*
@@ -1573,8 +1552,6 @@ The options, by task. Most of them have a short form, e.g. `-s` for `--split`.
 |21 |Mail merge: rows were skipped because of errors and named on the error output. The other documents were made.
 |22 |Mail merge: files exist already and `--existing` is missing. Nothing is written.
 |===
-
-*Note:* The command line currently offers only part of the functions. Feel free to ask if you need a certain function.
 
 === Systems Without a Display (Headless)
 
@@ -1651,7 +1628,7 @@ If you are unsure, use *PDF/A-3b* for e-invoices and *PDF/A-2b* for plain archiv
 [[dependencies]]
 == Appendix: Dependencies
 
-The libraries and fonts the tool uses. The versions are defined in `build.gradle`. The code needs Java 17 or newer.
+The libraries and fonts Ardenner uses. The licenses of all libraries are in `THIRD-PARTY-LICENSES.txt` beside the jar.
 
 [cols="2,3,5",options="header"]
 |===
@@ -1659,67 +1636,67 @@ The libraries and fonts the tool uses. The versions are defined in `build.gradle
 
 |https://pdfbox.apache.org[Apache PDFBox] (`pdfbox`, `fontbox`)
 |PDF handling
-|Reads and writes PDF files and renders the pages for the thumbnails and the page images. It also provides the document structure for merging, splitting, rotating, deleting, redacting, encrypting and signing, and the fonts for the text extraction.
+|Reads, shows, changes and writes PDF files.
 
 |https://commons.apache.org/proper/commons-logging/[Commons Logging]
 |Logging of PDFBox
-|PDFBox writes its messages through it. The version is fixed to the one PDFBox uses.
+|Takes the messages of PDFBox.
 
 |https://github.com/apache/pdfbox-jbig2[PDFBox JBIG2 ImageIO plugin] (`jbig2-imageio`)
 |JBIG2 images
-|Decodes JBIG2 images, which are often used for scanned pages, so PDFBox can show, export and redact them.
+|Reads JBIG2 images, often used in scanned pages.
 
 |https://www.bouncycastle.org/java.html[Bouncy Castle] (`bcprov`, `bcpkix`)
 |Digital signatures
-|Creates the PKCS#7 signature and handles the certificates when a file is signed with `--certificate`.
+|Creates the signature when a file is signed.
 
 |https://github.com/esig/dss[EU DSS] (`dss-pades-pdfbox`, `dss-validation`, `dss-tsl-validation` and further modules), LGPL 2.1
 |Checking signatures
-|Checks the signatures of a PDF (PAdES), loads and verifies the EU Trusted Lists, and asks for revocation data if switched on. A library of the European Commission.
+|Checks the signatures of a PDF and loads the EU Trusted Lists.
 
 |https://www.mustangproject.org[Mustang] (`library`, `validator`)
 |E-invoices (ZUGFeRD / Factur-X)
-|Attaches the invoice XML to a PDF/A-3 document, adds the e-invoice metadata and validates PDF/A-3 and the EN 16931 rules. Version 2.26.0 contains the rules of ZUGFeRD 2.5.2 / Factur-X 1.09.2.
+|Attaches the invoice XML and checks e-invoices. Version 2.26.0 contains the rules of ZUGFeRD 2.5.2 / Factur-X 1.09.2.
 
 |https://github.com/qos-ch/slf4j[SLF4J] (`slf4j-nop`)
 |Logging of Mustang
-|Discards the log output of Mustang, which would otherwise disturb the console.
+|Keeps the messages of Mustang out of the console.
 
 |https://verapdf.org[veraPDF] (`core`, `validation-model`, `metadata-fixer`, `feature-reporting`)
 |PDF/A validation
-|Checks a document against the PDF/A level it declares and repairs its XMP metadata. veraPDF is dual-licensed (GPL 3 or MPL 2.0), this tool uses it under the https://www.mozilla.org/MPL/2.0/[Mozilla Public License 2.0]. It is not modified, the source is at https://github.com/veraPDF/veraPDF-library. The licenses of all libraries are listed in `THIRD-PARTY-LICENSES.txt` beside the jar.
+|Checks PDF/A and repairs the metadata. veraPDF is dual-licensed (GPL 3 or MPL 2.0), Ardenner uses it under the https://www.mozilla.org/MPL/2.0/[Mozilla Public License 2.0]. It is not modified, the source is at https://github.com/veraPDF/veraPDF-library.
 
 |https://github.com/FasterXML/jackson[Jackson] (`jackson-databind`)
 |JSON
-|Stores the settings, own data and contacts of a business. The version is the one Mustang uses.
+|Stores the settings, own data and contacts of a business.
 
 |https://github.com/mangstadt/ez-vcard[ez-vcard] (with `vinnie`)
 |vCard
-|Reads and writes vCard files for the import and export of contacts in the Invoice Manager. Its parts for vCards in HTML (jsoup, FreeMarker) are left out.
+|Reads and writes vCard files.
 
 |https://www.formdev.com/flatlaf/[FlatLaf] (`flatlaf`, `flatlaf-fonts-inter`, `flatlaf-fonts-jetbrains-mono`, `flatlaf-fonts-roboto`, `flatlaf-fonts-roboto-mono`)
 |User interface
-|The modern Look-And-Feel, including the light and dark themes, and the fonts Inter, JetBrains Mono, Roboto and Roboto Mono.
+|Draws the user interface and provides its fonts.
 
 |https://github.com/bweng20/jSVGIcon[jSVGIcon]
 |Icons, SVG pictures
-|Converts the SVG files of the icons (e.g. `calendar.svg`) to Swing icons that scale with the font size, and <<svg,imported SVGs>> to shapes, which are written as PDF paths.
+|Draws the icons and <<svg,imported SVGs>>.
 
 |https://github.com/zxing/zxing[ZXing] (`core`)
 |QR codes
-|Creates the payment QR code of an invoice and finds the QR codes of a page. The project is in maintenance mode: it gets bug fixes, but no new functions.
+|Creates the payment QR code and finds QR codes.
 
 |https://picocli.info[picocli]
 |Command line interface
-|Parses the command line options, creates the help text and the exit codes. The annotation processor `picocli-codegen` checks the option annotations while compiling.
+|Reads the options and creates the help text.
 
 |https://fonts.google.com/specimen/Arimo[Arimo], https://fonts.google.com/specimen/Tinos[Tinos], https://fonts.google.com/specimen/Cousine[Cousine]  (bundled `.ttf` files)
 |Substitute fonts
-|Metric compatible replacements for Arial/Helvetica, Times and Courier. They are embedded when fonts are missing for PDF/A-3 and offered in the _Fonts_ menu. Licensed under the Apache License 2.0.
+|Replacements for Arial/Helvetica, Times and Courier with the same character widths. Apache License 2.0.
 
 |link:src/main/resources/fonts/SymbolNeuEuro.ttf[Symbol Neu Euro] (bundled `.ttf` file, based on https://archive.debian.org/debian/pool/main/f/fonts-croscore/fonts-croscore_1.23.0.orig.tar.gz[Symbol Neu of the Chrome OS Core Fonts 1.23.0])
 |Substitute font for Symbol
-|Metric compatible replacement for the font Symbol (Greek letters, mathematical symbols). It is embedded when Symbol is missing in a document for PDF/A-3. Licensed under the Apache License 2.0. The font was extended by the Euro glyph (code 0xA0), copied from Arimo, and renamed because of that.
+|Replacement for Symbol with the same character widths. Apache License 2.0. The Euro sign from Arimo was added, so the font was renamed.
 
 |===
 

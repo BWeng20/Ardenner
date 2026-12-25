@@ -32,7 +32,7 @@ Ardenner hat zwei Teile: ein Werkzeug für beliebige PDFs und alles für E-Rechn
 
 * *Öffnen, zusammenführen und aufteilen:* mehrere PDFs, jedes in einem eigenen Fenster; Dokumente anhängen oder ihre Seiten mischen; ein Dokument in mehrere Dateien aufteilen.
 * *Seiten:* Seiten entfernen, umsortieren und drehen.
-* *Schutz:* Kennwörter entfernen oder ändern, Besitzer- und Benutzerkennwort und die Berechtigungen setzen.
+* *Schutz:* Passwörter entfernen oder ändern, Besitzer- und Benutzerpasswort und die Berechtigungen setzen.
 * *Schwärzen:* entfernt Text und Bereiche endgültig, statt sie nur abzudecken.
 * *QR-Codes:* findet QR-Codes auf den Seiten und prüft Zahlungscodes („GiroCode“) gegen die Rechnung.
 * *Bilder:* zeigt und exportiert die eingebetteten Bilder oder macht aus einer Seite ein einziges Bild.
