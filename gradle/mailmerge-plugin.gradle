@@ -1,7 +1,7 @@
 // A plugin of the mail merge: a project whose build declares ext.plugin (id, name, extensions, app) and only the
 // libraries it uses directly. The task pluginDescriptor writes build/plugin/plugin.json with everything the program
 // needs to install it:
-//  - the versions of the program it works with ("app", a Maven version range like [4.0,5)),
+//  - the versions of the program it works with ("app", a Maven version range like [1.0,2)),
 //  - the jar of the plugin, and every library it needs at run time, direct or not, with its Maven coordinates,
 //    SHA-256, size and the license its POM declares (the user sees it before installing). The program downloads
 //    them from a Maven repository and checks them. A library without a license stops the build.

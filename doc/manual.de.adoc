@@ -14,7 +14,7 @@ ifndef::manual[(English version: link:manual.adoc[manual.adoc])]
 
 Projektseite mit Downloads und Fragen: https://github.com/BWeng20/Ardenner[github.com/BWeng20/Ardenner]
 
-image:Screenshot Release4.0_de.png[Screenshot]
+image:Screenshot Release1.0_de.png[Screenshot]
 
 ifndef::manual[]
 toc::[]

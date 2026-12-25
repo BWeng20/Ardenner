@@ -21,7 +21,7 @@ import java.util.Map;
  * @param name       The name in the user interface by language ("de", "en").
  * @param extensions The extensions of the files the plugin reads, e.g. "xlsx".
  * @param app        The versions of the program the plugin works with, a Maven version range like
- *                   {@code [4.0,5)}, see {@link #compatible}.
+ *                   {@code [1.0,2)}, see {@link #compatible}.
  * @param plugin     The jar of the plugin itself.
  * @param libraries  The libraries it needs at run time that the program doesn't have, in Maven repositories.
  * @param modules    The modules of the Java runtime it needs (for information, the build checks them).
@@ -171,7 +171,7 @@ public record PluginDescriptor(String format, int version, String id, Map<String
     }
 
     /**
-     * Compares versions like 4.0 and 4.0.1: numbers as numbers, missing parts are 0, other parts as text.
+     * Compares versions like 1.0 and 1.0.1: numbers as numbers, missing parts are 0, other parts as text.
      */
     static int compare(String a, String b) {
         String[] x = a.split("[.\\-]"), y = b.split("[.\\-]");

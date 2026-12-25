@@ -9,7 +9,7 @@ ext.plugin = [
         name      : [de: 'Excel-Dateien', en: 'Excel files'],
         extensions: ['xlsx', 'xlsm', 'xls'],
         // The versions of the program it works with, as a Maven version range.
-        app       : '[4.0,5)'
+        app       : '[1.0,2)'
 ]
 
 // The tests of the program write Excel files with it, too.

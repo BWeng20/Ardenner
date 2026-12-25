@@ -7,7 +7,7 @@ plugins {
 // Gradle runs on JDK 25 (Eclipse Temurin, see gradle/gradle-daemon-jvm.properties), whatever JAVA_HOME is: it finds
 // an installed one or downloads it. The code is compiled for Java 17; the installers get a runtime made from JDK 25.
 group = 'io.github.bweng20'
-version = '4.0'
+version = '1.0'
 
 
 repositories {
@@ -570,7 +570,7 @@ tasks.register('jlink', Exec) {
 // ---------------------------------------------------------------------------------------------------------------
 
 // Never change this GUID: it lets a newer installer replace the installed version.
-def msiUpgradeUuid = '7f3c1a52-8d4e-4b6a-9c21-5e0b3d9a41f7'
+def msiUpgradeUuid = '2b7b519e-04b7-4a4c-bc07-5864728ae749'
 
 def msiInputDir = layout.buildDirectory.dir('msi/input')
 

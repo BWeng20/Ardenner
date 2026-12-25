@@ -12,7 +12,7 @@ Projektseite mit Downloads und Fragen: https://github.com/BWeng20/Ardenner[githu
 
 Eine detaillierte Anleitung finden Sie unter link:doc/manual.de.adoc[manual.de.adoc]
 
-image:doc/Screenshot Release4.0_de.png[Screenshot]
+image:doc/Screenshot Release1.0_de.png[Screenshot]
 
 
 Das Projekt entstand, als ich ein gescanntes PDF für eine E-Mail schützen wollte. Daher habe ich mich in die PDFBox-Dokumentation eingelesen. +
@@ -83,16 +83,16 @@ Das deb-Paket wird unter Linux gebaut und braucht `fakeroot` und `dpkg-deb`. Ins
 
 [source%unbreakable,console]
 ----
-sudo apt install ./ardenner_4.0.0_amd64.deb
+sudo apt install ./ardenner_1.0.0_amd64.deb
 ----
 
 Es installiert nach `/opt/ardenner`, mit den Programmen `/opt/ardenner/bin/Ardenner`, `Ardenner-Invoices` und `Ardenner-cli` (die Kommandozeile). Auf einem Desktop erscheinen Ardenner und Ardenner Rechnungsmanager im Menü unter _Büro_, und Ardenner wird für PDF-Dateien angeboten. Systeme ohne Desktop-Menü (z. B. ein Server) bekommen nur die Programme.
 
-Für eine Verwendung *ohne Installation* kann `Ardenner-4.0-linux.tar.gz` verwendet werden. Es braucht keine Administratorrechte und läuft auch auf Linux-Systemen ohne Debian-Pakete, legt aber keine Menüeinträge an und bietet Ardenner nicht unter "Öffnen mit" für PDF-Dateien an.
+Für eine Verwendung *ohne Installation* kann `Ardenner-1.0-linux.tar.gz` verwendet werden. Es braucht keine Administratorrechte und läuft auch auf Linux-Systemen ohne Debian-Pakete, legt aber keine Menüeinträge an und bietet Ardenner nicht unter "Öffnen mit" für PDF-Dateien an.
 
 === Windows
 
-Für eine Verwendung *ohne Installation* kann `Ardenner-4.0-windows.zip` verwendet werden. Es braucht keine Administratorrechte, legt aber keine Menüeinträge an und bietet Ardenner nicht unter "Öffnen mit" für PDF-Dateien an.
+Für eine Verwendung *ohne Installation* kann `Ardenner-1.0-windows.zip` verwendet werden. Es braucht keine Administratorrechte, legt aber keine Menüeinträge an und bietet Ardenner nicht unter "Öffnen mit" für PDF-Dateien an.
 
 Für alle Funktionen benötigt die App Windows 10 Version 1803 oder neuer. Dies betrifft aber nur die Kommunikation der Programmteile untereinander. +
 Besitzen Sie ein älteres Windows, starten Sie bitte nur immer ein Fenster des Tools gleichzeitig.

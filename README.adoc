@@ -11,7 +11,7 @@ Project page with downloads and questions: https://github.com/BWeng20/Ardenner[g
 
 A detailed guide can be found in link:doc/manual.adoc[manual.adoc]
 
-image:doc/Screenshot Release4.0.png[Screenshot]
+image:doc/Screenshot Release1.0.png[Screenshot]
 
 This project began when I needed to protect a scanned PDF for an email. So I turned to the PDFBox documentation. +
 Thirty minutes later, the first version was up and running, and I sent the email. +
@@ -86,16 +86,16 @@ The deb package is built on Linux and needs `fakeroot` and `dpkg-deb`. Install i
 
 [source%unbreakable,console]
 ----
-sudo apt install ./ardenner_4.0.0_amd64.deb
+sudo apt install ./ardenner_1.0.0_amd64.deb
 ----
 
 It installs to `/opt/ardenner`, with the programs `/opt/ardenner/bin/Ardenner`, `Ardenner-Invoices` and `Ardenner-cli` (the command line). On a desktop, Ardenner and Ardenner Invoice Manager appear in the menu under _Office_, and Ardenner is offered for PDF files. Systems without a desktop menu (e.g. a server) get the programs only.
 
-For use *without installing*, take `Ardenner-4.0-linux.tar.gz`. It needs no administrator rights and also runs on Linux systems without Debian packages, but it adds no menu entries and no "Open with" for PDF files.
+For use *without installing*, take `Ardenner-1.0-linux.tar.gz`. It needs no administrator rights and also runs on Linux systems without Debian packages, but it adds no menu entries and no "Open with" for PDF files.
 
 === Windows
 
-For use *without installing*, take `Ardenner-4.0-windows.zip`. It needs no administrator rights, but it adds no menu entries and no "Open with" for PDF files.
+For use *without installing*, take `Ardenner-1.0-windows.zip`. It needs no administrator rights, but it adds no menu entries and no "Open with" for PDF files.
 
 For all functions the app needs Windows 10 version 1803 or newer. This only affects the communication between the parts of the program. +
 If you have an older Windows, please run only one window of the tool at a time.

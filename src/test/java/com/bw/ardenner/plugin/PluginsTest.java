@@ -65,9 +65,9 @@ class PluginsTest {
         // Each library with the license of its POM; the same license, named in different ways, is one.
         assertTrue(d.libraries().stream().allMatch(l -> l.license() != null && !l.license().name().isBlank()));
         assertEquals(List.of("BSD License", "Apache License, Version 2.0"), d.licenseNames());
-        assertTrue(PluginDescriptor.inRange("4.9.1", "[4.0,5)"));
-        assertFalse(PluginDescriptor.inRange("5.0", "[4.0,5)"));
-        assertFalse(PluginDescriptor.inRange("3.9", "[4.0,5)"));
+        assertTrue(PluginDescriptor.inRange("1.9.1", "[1.0,2)"));
+        assertFalse(PluginDescriptor.inRange("2.0", "[1.0,2)"));
+        assertFalse(PluginDescriptor.inRange("0.9", "[1.0,2)"));
 
         // A repository in a folder, with the jars of the libraries from the class path of the test.
         Path repository = dir.resolve("repository");
